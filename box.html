@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Midnight Mystery | Box claimen</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(145deg,#080d19,#17243a);
+  color: white;
+  font-family: Arial,sans-serif;
+}
+
+.container {
+  max-width: 520px;
+  margin: auto;
+  text-align: center;
+}
+
+.moon {
+  font-size: 60px;
+  margin-top: 25px;
+}
+
+h1 {
+  color: #f5c76a;
+  letter-spacing: 2px;
+}
+
+h2 {
+  color: #f5c76a;
+}
+
+.subtitle {
+  color: #b9c4d6;
+}
+
+.card {
+  background: #1b2940;
+  padding: 30px 22px;
+  border-radius: 18px;
+  border: 1px solid #36455d;
+  margin-top: 25px;
+}
+
+.box-number {
+  font-size: 70px;
+  font-weight: bold;
+  color: #f5c76a;
+  margin: 20px 0;
+}
+
+.team {
+  background: #101827;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 20px 0;
+  color: #b9c4d6;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #f5c76a;
+  color: #101827;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.secondary {
+  background: #36455d;
+  color: white;
+}
+
+.message {
+  margin-top: 22px;
+  padding: 15px;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+.success {
+  background: #173d30;
+  color: #a6f0c2;
+}
+
+.error {
+  background: #4b2630;
+  color: #ffd1d1;
+}
+
+.locked {
+  background: #5a2c35;
+  color: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+.locked strong {
+  display: block;
+  font-size: 24px;
+  color: #ffcdcd;
+  margin-bottom: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  color: #8493ac;
+  margin-top: 35px;
+  font-size: 13px;
+}
+
+@media(max-width:480px) {
+  body {
+    padding: 12px;
+  }
+
+  h1 {
+    font-size: 29px;
+  }
+
+  .box-number {
+    font-size: 60px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="moon">🌙</div>
+
+  <h1>MIDNIGHT MYSTERY</h1>
+
+  <p class="subtitle">
+    📦 De mysterieuze boxen
+  </p>
+
+  <div class="card">
+
+    <h2>Jullie hebben een box gevonden!</h2>
+
+    <div id="boxNumber" class="box-number">
+      ...
+    </div>
+
+    <div id="teamInfo" class="team">
+      Team controleren...
+    </div>
+
+    <p>
+      Durven jullie deze mysterieuze box
+      te claimen?
+    </p>
+
+    <p>
+      De waarde blijft geheim
+      tot de prijsuitreiking.
+    </p>
+
+    <button
+      type="button"
+      id="claimButton"
+      disabled>
+      📦 Claim deze box
+    </button>
+
+    <div
+      id="lockedMessage"
+      class="locked hidden">
+
+      <strong>🔒 BOXEN GELOCKT!</strong>
+
+      De boxen zijn momenteel vergrendeld.
+
+      <p>
+        Ga met jullie volledige team
+        naar het
+        <strong>DUEL-DEPOT!</strong>
+      </p>
+
+    </div>
+
+    <div
+      id="message"
+      class="message hidden"
+      role="status"
+      aria-live="polite">
+    </div>
+
+    <button
+      type="button"
+      id="backButton"
+      class="secondary">
+      ← Terug naar mijn team
+    </button>
+
+  </div>
+
+  <footer>
+    MIDNIGHT MYSTERY | BOX CLAIMEN
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+// SUPABASE-INSTELLINGEN
+
+const SUPABASE_URL =
+  "https://eledlbsztgcehlxglhcc.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+
+// ELEMENTEN
+
+const boxNumberElement =
+  document.getElementById("boxNumber");
+
+const teamInfo =
+  document.getElementById("teamInfo");
+
+const claimButton =
+  document.getElementById("claimButton");
+
+const lockedMessage =
+  document.getElementById("lockedMessage");
+
+const messageElement =
+  document.getElementById("message");
+
+const backButton =
+  document.getElementById("backButton");
+
+// BOXNUMMER UIT DE QR-CODE HALEN
+
+const params =
+  new URLSearchParams(window.location.search);
+
+const rawNumber =
+  params.get("nummer");
+
+const boxNumber =
+  rawNumber !== null &&
+  /^(?:[1-9]|1[0-9]|20)$/.test(rawNumber)
+    ? Number(rawNumber)
+    : null;
+
+// TEAMSESSIE OPHALEN
+
+function getSession() {
+
+  const token =
+    localStorage.getItem("midnight_token");
+
+  const team =
+    localStorage.getItem("midnight_team");
+
+  const expires =
+    Number(localStorage.getItem("midnight_expires"));
+
+  if (
+    !token ||
+    !/^[a-f0-9]{64}$/.test(token) ||
+    !team ||
+    !Number.isFinite(expires) ||
+    expires <= Date.now()
+  ) {
+    return null;
+  }
+
+  return {
+    token,
+    team
+  };
+}
+
+// MELDING TONEN
+
+function showMessage(text,type="") {
+
+  messageElement.textContent = text;
+
+  messageElement.className =
+    "message " + type;
+
+  messageElement.classList.remove("hidden");
+}
+
+// BOXEN GELOCKT
+
+function showLocked() {
+
+  claimButton.disabled = true;
+
+  lockedMessage.classList.remove("hidden");
+
+  showMessage(
+    "De boxen zijn gelockt. Ga naar het duel-depot!",
+    "error"
+  );
+}
+
+// BOX CLAIMEN
+
+claimButton.addEventListener("click",async()=>{
+
+  const session = getSession();
+
+  if (!session) {
+
+    claimButton.disabled = true;
+
+    showMessage(
+      "Jullie teamsessie is verlopen. Meld opnieuw aan.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (boxNumber === null) {
+    return;
+  }
+
+  claimButton.disabled = true;
+
+  claimButton.textContent =
+    "Box wordt gecontroleerd...";
+
+  messageElement.classList.add("hidden");
+
+  try {
+
+    const response = await fetch(
+      SUPABASE_URL +
+      "/functions/v1/midnight-claim",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+
+        body: JSON.stringify({
+          token: session.token,
+          box_nummer: boxNumber
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.melding ||
+        "De box kon niet worden geclaimd."
+      );
+    }
+
+    if (data.success === true) {
+
+      showMessage(
+        "🎉 GELUKT! Box " +
+        boxNumber +
+        " behoort nu tot jullie team!",
+        "success"
+      );
+
+      claimButton.textContent =
+        "✅ Box geclaimd";
+
+      claimButton.disabled = true;
+
+      if (data.alle_boxen_geclaimd === true) {
+
+        lockedMessage.classList.remove("hidden");
+
+        showMessage(
+          "Alle 20 boxen zijn geclaimd! " +
+          "Ga naar het duel-depot.",
+          "success"
+        );
+      }
+
+      return;
+    }
+
+    const melding =
+      data.melding ||
+      "Deze box kan niet worden geclaimd.";
+
+    if (
+      melding.toLowerCase().includes("gelockt")
+    ) {
+
+      showLocked();
+
+    } else {
+
+      showMessage(melding,"error");
+
+      // De claim kan later opnieuw geprobeerd worden,
+      // bijvoorbeeld na een tijdelijke blokkering.
+
+      claimButton.disabled = false;
+
+    }
+
+  } catch(error) {
+
+    showMessage(
+      error.message ||
+      "Er is iets misgelopen.",
+      "error"
+    );
+
+    claimButton.disabled = false;
+
+  } finally {
+
+    if (
+      claimButton.textContent !==
+      "✅ Box geclaimd"
+    ) {
+
+      claimButton.textContent =
+        "📦 Claim deze box";
+
+    }
+
+  }
+
+});
+
+// TERUG NAAR TEAMLOGIN
+
+backButton.addEventListener("click",()=>{
+
+  window.location.href = "index.html";
+
+});
+
+// PAGINA INITIALISEREN
+
+function initialize() {
+
+  if (boxNumber === null) {
+
+    boxNumberElement.textContent = "?";
+
+    teamInfo.textContent =
+      "Ongeldig boxnummer.";
+
+    showMessage(
+      "Deze QR-code bevat geen geldig boxnummer.",
+      "error"
+    );
+
+    return;
+  }
+
+  boxNumberElement.textContent =
+    "#" + boxNumber;
+
+  const session = getSession();
+
+  if (!session) {
+
+    teamInfo.textContent =
+      "Geen team aangemeld.";
+
+    showMessage(
+      "Meld jullie eerst aan via de teamlogin.",
+      "error"
+    );
+
+    return;
+  }
+
+  teamInfo.textContent =
+    "Aangemeld als Team " + session.team;
+
+  claimButton.disabled = false;
+
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
