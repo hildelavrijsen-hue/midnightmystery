@@ -1,445 +1,525 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Midnight Mystery | Spelleider</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Mystery | Spelleider</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(145deg, #080d19, #17243a);
-      color: white;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(145deg, #080d19, #17243a);
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 25px 15px;
+}
 
-    .container {
-      width: 100%;
-      max-width: 520px;
-      text-align: center;
-    }
+.container {
+  max-width: 900px;
+  margin: auto;
+}
 
-    .moon {
-      font-size: 60px;
-    }
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
 
-    h1 {
-      color: #f5c76a;
-      letter-spacing: 2px;
-    }
+.moon {
+  font-size: 55px;
+}
 
-    .subtitle {
-      color: #b9c4d6;
-      margin-bottom: 30px;
-    }
+h1 {
+  color: #f5c76a;
+  letter-spacing: 2px;
+}
 
-    .card {
-      background: #1b2940;
-      padding: 30px;
-      border-radius: 18px;
-      border: 1px solid #36455d;
-    }
+h2, h3 {
+  color: #f5c76a;
+}
 
-    h2 {
-      color: #f5c76a;
-    }
+.subtitle {
+  color: #b9c4d6;
+}
 
-    label {
-      display: block;
-      text-align: left;
-      margin: 20px 0 8px;
-    }
+.card {
+  background: #1b2940;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #36455d;
+  margin-bottom: 22px;
+}
 
-    input {
-      width: 100%;
-      padding: 15px;
-      border-radius: 8px;
-      border: 1px solid #526078;
-      background: #101827;
-      color: white;
-      font-size: 16px;
-    }
+label {
+  display: block;
+  margin: 15px 0 7px;
+}
 
-    input:focus {
-      outline: 2px solid #f5c76a;
-    }
+input, select {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #526078;
+  background: #101827;
+  color: white;
+  font-size: 15px;
+}
 
-    button {
-      width: 100%;
-      padding: 16px;
-      margin-top: 20px;
-      border: none;
-      border-radius: 8px;
-      background: #f5c76a;
-      color: #101827;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+button {
+  padding: 14px 20px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #f5c76a;
+  color: #101827;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .message {
-      margin-top: 20px;
-      line-height: 1.5;
-    }
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
-    .error {
-      color: #ff9292;
-    }
+.secondary {
+  background: #36455d;
+  color: white;
+}
 
-    .success {
-      color: #8fe0a8;
-    }
+.hidden {
+  display: none;
+}
 
-    .hidden {
-      display: none;
-    }
+.message {
+  margin-top: 15px;
+  line-height: 1.5;
+}
 
-    .overview {
-      margin-top: 20px;
-      text-align: left;
-      background: #101827;
-      padding: 15px;
-      border-radius: 10px;
-      line-height: 1.8;
-    }
+.error {
+  color: #ff9292;
+}
 
-    .footer {
-      margin-top: 30px;
-      color: #8493ac;
-      font-size: 13px;
-    }
-  </style>
+.success {
+  color: #8fe0a8;
+}
+
+.team-card {
+  background: #101827;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 18px;
+  border: 1px solid #36455d;
+}
+
+.team-card h3 {
+  margin-top: 0;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.checkbox-row label {
+  margin: 0;
+}
+
+.footer {
+  text-align: center;
+  color: #8493ac;
+  margin-top: 30px;
+  font-size: 13px;
+}
+</style>
 </head>
 
 <body>
 
-  <div class="container">
+<div class="container">
 
-    <div class="moon">🌙</div>
+<header>
+  <div class="moon">🌙</div>
+  <h1>MIDNIGHT MYSTERY</h1>
+  <p class="subtitle">Spelleidersdashboard</p>
+</header>
 
-    <h1>MIDNIGHT MYSTERY</h1>
+<section id="loginSection" class="card">
 
-    <p class="subtitle">Spelleidersdashboard</p>
+  <h2>🔐 Spelleider aanmelden</h2>
 
-    <div class="card">
+  <form id="loginForm">
 
-      <section id="loginSection">
+    <label for="email">E-mailadres</label>
+    <input type="email" id="email" required>
 
-        <h2>🔐 Spelleider aanmelden</h2>
+    <label for="password">Wachtwoord</label>
+    <input type="password" id="password" required>
 
-        <p>
-          Meld je aan met je persoonlijke
-          spelleidersaccount.
-        </p>
+    <button type="submit" id="loginButton">
+      Aanmelden als spelleider
+    </button>
 
-        <form id="loginForm">
+  </form>
 
-          <label for="email">E-mailadres</label>
+</section>
 
-          <input
-            type="email"
-            id="email"
-            autocomplete="username"
-            required
-          >
+<section id="dashboardSection" class="hidden">
 
-          <label for="password">Wachtwoord</label>
+  <div class="card">
 
-          <input
-            type="password"
-            id="password"
-            autocomplete="current-password"
-            required
-          >
+    <h2>🎮 Spelleidersdashboard</h2>
 
-          <button type="submit" id="loginButton">
-            Aanmelden als spelleider
-          </button>
+    <p>
+      Welkom! Je bent aangemeld als spelleider.
+    </p>
 
-        </form>
+    <button type="button" id="refreshButton" class="secondary">
+      Gegevens vernieuwen
+    </button>
 
-      </section>
-
-      <section id="welcomeSection" class="hidden">
-
-        <h2>Welkom terug! 🌙</h2>
-
-        <p>
-          Je bent aangemeld als spelleider.
-        </p>
-
-        <button type="button" id="loadMissionsButton">
-          Bekijk teams en missies
-        </button>
-
-        <div
-          id="missionsOverview"
-          class="overview hidden"
-          aria-live="polite">
-        </div>
-
-        <button type="button" id="logoutButton">
-          Afmelden
-        </button>
-
-      </section>
-
-      <div
-        id="message"
-        class="message"
-        role="status"
-        aria-live="polite">
-      </div>
-
-    </div>
-
-    <div class="footer">
-      MIDNIGHT MYSTERY | SPELLEIDER
-    </div>
+    <button type="button" id="logoutButton" class="secondary">
+      Afmelden
+    </button>
 
   </div>
 
-  <script>
+  <div class="card">
 
-    // SUPABASE-INSTELLINGEN
+    <h2>🎯 Geheime missies beheren</h2>
 
-    const SUPABASE_URL =
-      "https://eledlbsztgcehlxglhcc.supabase.co";
+    <p>
+      Kies per team een geheime missie.
+      Je kunt de missie later wijzigen
+      of als behaald aanduiden.
+    </p>
 
-    const SUPABASE_KEY =
-      "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+    <div id="teamsContainer"></div>
 
-    const form =
-      document.getElementById("loginForm");
+  </div>
 
-    const button =
-      document.getElementById("loginButton");
+</section>
 
-    const message =
-      document.getElementById("message");
+<div id="message" class="message" role="status" aria-live="polite"></div>
 
-    const loginSection =
-      document.getElementById("loginSection");
+<div class="footer">
+  MIDNIGHT MYSTERY | SPELLEIDER
+</div>
 
-    const welcomeSection =
-      document.getElementById("welcomeSection");
+</div>
 
-    const logoutButton =
-      document.getElementById("logoutButton");
+<script>
 
-    const loadMissionsButton =
-      document.getElementById("loadMissionsButton");
+// SUPABASE-INSTELLINGEN
 
-    const missionsOverview =
-      document.getElementById("missionsOverview");
+const SUPABASE_URL =
+  "https://hildelavrijsen-hue.github.io/midnightmystery/Spelleider.html";
 
-    let accessToken = null;
+const SUPABASE_KEY =
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
 
-    function showMessage(text, type = "") {
-      message.textContent = text;
-      message.className = "message";
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginSection = document.getElementById("loginSection");
+const dashboardSection = document.getElementById("dashboardSection");
 
-      if (type) {
-        message.classList.add(type);
+const teamsContainer = document.getElementById("teamsContainer");
+const message = document.getElementById("message");
+
+const refreshButton = document.getElementById("refreshButton");
+const logoutButton = document.getElementById("logoutButton");
+
+let accessToken = null;
+let teams = [];
+let missies = [];
+
+function showMessage(text, type = "") {
+  message.textContent = text;
+  message.className = "message";
+  if (type) message.classList.add(type);
+}
+
+async function apiRequest(path, body = {}) {
+
+  const response = await fetch(
+    SUPABASE_URL + path,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify(body)
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Er is een fout opgetreden."
+    );
+  }
+
+  return data;
+}
+
+// AANMELDEN
+
+loginForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  loginButton.disabled = true;
+  showMessage("");
+
+  try {
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const response = await fetch(
+      SUPABASE_URL + "/auth/v1/token?grant_type=password",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ email, password })
       }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.access_token) {
+      throw new Error("Aanmelden mislukt.");
     }
 
-    async function loadOverview() {
+    accessToken = data.access_token;
 
-      missionsOverview.classList.remove("hidden");
-      missionsOverview.textContent = "Gegevens ophalen...";
+    // Controleer spelleidersrechten door overzicht op te halen.
+    await loadData();
 
-      const response = await fetch(
-        SUPABASE_URL + "/rest/v1/rpc/mm_spelleider_overzicht",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + accessToken
-          },
-          body: "{}"
-        }
-      );
+    document.getElementById("password").value = "";
 
-      if (!response.ok) {
-        throw new Error("Geen toegang tot spelleidersgegevens");
-      }
+    loginSection.classList.add("hidden");
+    dashboardSection.classList.remove("hidden");
 
-      return await response.json();
-    }
+    showMessage("Aanmelding geslaagd!", "success");
 
-    // AANMELDEN
+  } catch (error) {
 
-    form.addEventListener("submit", async (event) => {
+    accessToken = null;
+    showMessage(
+      "Aanmelden mislukt of geen spelleidersrechten.",
+      "error"
+    );
 
-      event.preventDefault();
+  } finally {
+    loginButton.disabled = false;
+  }
 
-      const email =
-        document.getElementById("email").value.trim();
+});
 
-      const password =
-        document.getElementById("password").value;
+// GEGEVENS OPHALEN
 
-      button.disabled = true;
-      button.textContent = "Aanmelden...";
+async function loadData() {
 
+  const data = await apiRequest(
+    "/rest/v1/rpc/mm_spelleider_overzicht"
+  );
+
+  teams = data.teams || [];
+  missies = data.missies || [];
+
+  renderTeams();
+}
+
+// TEAMS TONEN
+
+function renderTeams() {
+
+  teamsContainer.replaceChildren();
+
+  teams.forEach(team => {
+
+    const card = document.createElement("div");
+    card.className = "team-card";
+
+    const title = document.createElement("h3");
+    title.textContent = team.naam;
+
+    const missieLabel = document.createElement("label");
+    missieLabel.textContent = "Geheime missie";
+
+    const missieSelect = document.createElement("select");
+
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "Geen missie toegewezen";
+    missieSelect.appendChild(emptyOption);
+
+    missies.forEach(missie => {
+      const option = document.createElement("option");
+      option.value = missie.id;
+      option.textContent =
+        missie.naam + " (" + missie.bonuspunten + " punten)";
+      missieSelect.appendChild(option);
+    });
+
+    missieSelect.value = team.missie_id ?? "";
+
+    const doelLabel = document.createElement("label");
+    doelLabel.textContent = "Doelteam (indien nodig)";
+
+    const doelSelect = document.createElement("select");
+
+    const noTarget = document.createElement("option");
+    noTarget.value = "";
+    noTarget.textContent = "Geen doelteam";
+    doelSelect.appendChild(noTarget);
+
+    teams
+      .filter(t => t.id !== team.id)
+      .forEach(t => {
+        const option = document.createElement("option");
+        option.value = t.id;
+        option.textContent = t.naam;
+        doelSelect.appendChild(option);
+      });
+
+    doelSelect.value = team.doelteam_id ?? "";
+
+    const checkboxRow = document.createElement("div");
+    checkboxRow.className = "checkbox-row";
+
+    const behaaldCheckbox = document.createElement("input");
+    behaaldCheckbox.type = "checkbox";
+    behaaldCheckbox.checked = team.missie_behaald === true;
+
+    const behaaldLabel = document.createElement("label");
+    behaaldLabel.textContent = "Missie behaald";
+
+    checkboxRow.append(behaaldCheckbox, behaaldLabel);
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "Missie opslaan";
+
+    saveButton.addEventListener("click", async () => {
+
+      saveButton.disabled = true;
       showMessage("");
 
       try {
 
-        const response = await fetch(
-          SUPABASE_URL + "/auth/v1/token?grant_type=password",
+        await apiRequest(
+          "/rest/v1/rpc/mm_beheer_missie",
           {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_KEY
-            },
-            body: JSON.stringify({
-              email: email,
-              password: password
-            })
+            p_team_id: team.id,
+            p_missie_id: missieSelect.value
+              ? Number(missieSelect.value)
+              : null,
+            p_doelteam_id: doelSelect.value
+              ? Number(doelSelect.value)
+              : null,
+            p_behaald: behaaldCheckbox.checked
           }
         );
 
-        const data = await response.json();
+        showMessage(
+          "Missie voor " + team.naam + " opgeslagen!",
+          "success"
+        );
 
-        if (
-          !response.ok ||
-          typeof data.access_token !== "string"
-        ) {
-          throw new Error("Aanmelden mislukt");
-        }
-
-        accessToken = data.access_token;
-
-        // Controleer of deze gebruiker spelleider is.
-        await loadOverview();
-
-        document.getElementById("password").value = "";
-
-        loginSection.classList.add("hidden");
-        welcomeSection.classList.remove("hidden");
-
-        missionsOverview.classList.add("hidden");
-        missionsOverview.replaceChildren();
-
-        showMessage("Aanmelding geslaagd!", "success");
+        await loadData();
 
       } catch (error) {
 
-        accessToken = null;
-
         showMessage(
-          "Aanmelden mislukt of geen spelleidersrechten.",
+          "Opslaan mislukt: " + error.message,
           "error"
         );
 
       } finally {
-
-        button.disabled = false;
-        button.textContent = "Aanmelden als spelleider";
-
+        saveButton.disabled = false;
       }
 
     });
 
-    // TEAMS EN MISSIES OPHALEN
+    card.append(
+      title,
+      missieLabel,
+      missieSelect,
+      doelLabel,
+      doelSelect,
+      checkboxRow,
+      saveButton
+    );
 
-    loadMissionsButton.addEventListener("click", async () => {
+    teamsContainer.appendChild(card);
 
-      if (!accessToken) {
-        showMessage(
-          "Meld je eerst aan als spelleider.",
-          "error"
-        );
-        return;
-      }
+  });
 
-      loadMissionsButton.disabled = true;
+}
 
-      try {
+// VERNIEUWEN
 
-        const data = await loadOverview();
+refreshButton.addEventListener("click", async () => {
 
-        missionsOverview.replaceChildren();
+  try {
+    await loadData();
+    showMessage("Gegevens vernieuwd.", "success");
+  } catch (error) {
+    showMessage("Vernieuwen mislukt.", "error");
+  }
 
-        const teams = document.createElement("p");
-        teams.textContent =
-          "Teams gevonden: " + (data.teams?.length ?? 0);
+});
 
-        const missies = document.createElement("p");
-        missies.textContent =
-          "Missies gevonden: " + (data.missies?.length ?? 0);
+// AFMELDEN
 
-        missionsOverview.append(teams, missies);
+logoutButton.addEventListener("click", async () => {
 
-      } catch (error) {
-
-        missionsOverview.textContent =
-          "De gegevens konden niet worden opgehaald.";
-
-      } finally {
-
-        loadMissionsButton.disabled = false;
-
-      }
-
-    });
-
-    // AFMELDEN
-
-    logoutButton.addEventListener("click", async () => {
-
-      if (accessToken) {
-
-        try {
-
-          await fetch(
-            SUPABASE_URL + "/auth/v1/logout",
-            {
-              method: "POST",
-              headers: {
-                "apikey": SUPABASE_KEY,
-                "Authorization": "Bearer " + accessToken
-              }
-            }
-          );
-
-        } catch (error) {
-          console.error("Afmelden niet bevestigd.");
+  if (accessToken) {
+    try {
+      await fetch(
+        SUPABASE_URL + "/auth/v1/logout",
+        {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + accessToken
+          }
         }
+      );
+    } catch (error) {
+      console.error("Afmelden niet bevestigd.");
+    }
+  }
 
-      }
+  accessToken = null;
+  teams = [];
+  missies = [];
 
-      accessToken = null;
+  teamsContainer.replaceChildren();
 
-      welcomeSection.classList.add("hidden");
-      loginSection.classList.remove("hidden");
+  dashboardSection.classList.add("hidden");
+  loginSection.classList.remove("hidden");
 
-      missionsOverview.classList.add("hidden");
-      missionsOverview.replaceChildren();
+  showMessage("Je bent afgemeld.");
 
-      showMessage("Je bent afgemeld.");
+});
 
-    });
-
-  </script>
+</script>
 
 </body>
 </html>
