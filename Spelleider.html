@@ -3,523 +3,450 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Midnight Mystery | Spelleider</title>
+<title>Midnight Mystery | Spelleidersdemo</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: linear-gradient(145deg, #080d19, #17243a);
-  color: white;
-  font-family: Arial, sans-serif;
-  padding: 25px 15px;
-}
-
-.container {
-  max-width: 900px;
-  margin: auto;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.moon {
-  font-size: 55px;
-}
-
-h1 {
-  color: #f5c76a;
-  letter-spacing: 2px;
-}
-
-h2, h3 {
-  color: #f5c76a;
-}
-
-.subtitle {
-  color: #b9c4d6;
-}
-
-.card {
-  background: #1b2940;
-  padding: 25px;
-  border-radius: 16px;
-  border: 1px solid #36455d;
-  margin-bottom: 22px;
-}
-
-label {
-  display: block;
-  margin: 15px 0 7px;
-}
-
-input, select {
-  width: 100%;
-  padding: 13px;
-  border-radius: 8px;
-  border: 1px solid #526078;
-  background: #101827;
-  color: white;
-  font-size: 15px;
-}
-
-input[type="checkbox"] {
-  width: auto;
-  margin-right: 8px;
-}
-
-button {
-  padding: 14px 20px;
-  margin-top: 18px;
-  border: none;
-  border-radius: 8px;
-  background: #f5c76a;
-  color: #101827;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.secondary {
-  background: #36455d;
-  color: white;
-}
-
-.hidden {
-  display: none;
-}
-
-.message {
-  margin-top: 15px;
-  line-height: 1.5;
-}
-
-.error {
-  color: #ff9292;
-}
-
-.success {
-  color: #8fe0a8;
-}
-
-.team-card {
-  background: #101827;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 18px;
-  border: 1px solid #36455d;
-}
-
-.team-card h3 {
-  margin-top: 0;
-}
-
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  margin-top: 18px;
-}
-
-.checkbox-row label {
-  margin: 0;
-}
-
-.footer {
-  text-align: center;
-  color: #8493ac;
-  margin-top: 30px;
-  font-size: 13px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:1100px;margin:auto}
+header{text-align:center;margin-bottom:30px}
+h1{color:#f5c76a;letter-spacing:2px}
+h2{color:#f5c76a;margin-top:0}
+h3{color:#f5c76a}
+.subtitle{color:#b9c4d6}
+.card{background:#1b2940;padding:24px;border-radius:16px;border:1px solid #36455d;margin-bottom:22px}
+button,select,input{font:inherit}
+button{background:#f5c76a;color:#101827;border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:bold;margin:5px}
+button.secondary{background:#36455d;color:white}
+button.danger{background:#e87979;color:#101827}
+select,input{background:#101827;color:white;border:1px solid #526078;border-radius:8px;padding:10px;max-width:100%}
+label{display:block;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.team{background:#101827;padding:18px;border-radius:12px;border:1px solid #36455d}
+.box-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.box{background:#344054;border-radius:10px;padding:12px 5px;text-align:center;min-height:85px}
+.box strong{display:block;font-size:19px}
+.owner{display:inline-block;background:#fff;color:#101827;padding:5px 7px;border-radius:6px;font-weight:bold;margin-top:7px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.row label{margin:0}
+.row select{min-width:150px}
+.status{padding:14px;border-radius:10px;background:#101827;margin:15px 0}
+.notice{background:#4b2630;padding:15px;border-radius:10px;color:#ffe2e2}
+.hidden{display:none}
+.result{background:#101827;padding:15px;border-radius:10px;margin-top:12px}
+small{color:#b9c4d6}
+footer{text-align:center;color:#8493ac;margin:30px 0}
+@media(max-width:480px){body{padding:10px}.card{padding:15px}.box-grid{gap:5px}.box{padding:8px 2px;font-size:12px}.owner{font-size:11px}}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <header>
-  <div class="moon">🌙</div>
+  <div style="font-size:55px">🌙</div>
   <h1>MIDNIGHT MYSTERY</h1>
-  <p class="subtitle">Spelleidersdashboard</p>
+  <p class="subtitle">Spelleidersdashboard | DEMOMODUS</p>
 </header>
 
-<section id="loginSection" class="card">
-
-  <h2>🔐 Spelleider aanmelden</h2>
-
-  <form id="loginForm">
-
-    <label for="email">E-mailadres</label>
-    <input type="email" id="email" required>
-
-    <label for="password">Wachtwoord</label>
-    <input type="password" id="password" required>
-
-    <button type="submit" id="loginButton">
-      Aanmelden als spelleider
-    </button>
-
-  </form>
-
+<section class="card">
+  <h2>1. 🎮 Spelleidersdashboard</h2>
+  <div id="status" class="status"></div>
+  <div id="stats" class="grid"></div>
+  <div class="row">
+    <button id="unlock">Boxen ontgrendelen</button>
+    <button id="lock" class="secondary">Alle boxen locken</button>
+    <button id="reset" class="danger">Spel resetten</button>
+  </div>
+  <div id="lockNotice" class="notice hidden">
+    🔒 De boxen zijn gelockt. Ga naar het duel-depot!
+  </div>
 </section>
 
-<section id="dashboardSection" class="hidden">
-
-  <div class="card">
-
-    <h2>🎮 Spelleidersdashboard</h2>
-
-    <p>
-      Welkom! Je bent aangemeld als spelleider.
-    </p>
-
-    <button type="button" id="refreshButton" class="secondary">
-      Gegevens vernieuwen
-    </button>
-
-    <button type="button" id="logoutButton" class="secondary">
-      Afmelden
-    </button>
-
-  </div>
-
-  <div class="card">
-
-    <h2>🎯 Geheime missies beheren</h2>
-
-    <p>
-      Kies per team een geheime missie.
-      Je kunt de missie later wijzigen
-      of als behaald aanduiden.
-    </p>
-
-    <div id="teamsContainer"></div>
-
-  </div>
-
+<section class="card">
+  <h2>2. 🎯 Geheime missies beheren</h2>
+  <p>Kies zelf welke geheime missie ieder team krijgt.</p>
+  <div id="missionManager" class="grid"></div>
 </section>
 
-<div id="message" class="message" role="status" aria-live="polite"></div>
+<section class="card">
+  <h2>3. ⚔️ Boxen overdragen na duel</h2>
+  <p>Na een gewonnen duel kun je een box van eigenaar laten veranderen.</p>
+  <div class="row">
+    <label for="duelBox">Box</label>
+    <select id="duelBox"></select>
+    <label for="duelTeam">Nieuwe eigenaar</label>
+    <select id="duelTeam"></select>
+    <button id="transfer">Box overdragen</button>
+  </div>
+  <p id="transferMessage" aria-live="polite"></p>
+</section>
 
-<div class="footer">
-  MIDNIGHT MYSTERY | SPELLEIDER
-</div>
+<section class="card">
+  <h2>4. 📦 Overzicht van alle 20 boxen</h2>
+  <p><small>Grijs = vrij. De vijf kleuren verschijnen bij geclaimde boxen.</small></p>
+  <div id="boxGrid" class="box-grid"></div>
+  <h3>Test: box claimen</h3>
+  <div class="row">
+    <select id="claimBox"></select>
+    <select id="claimTeam"></select>
+    <button id="claim">Claim box</button>
+  </div>
+  <p id="claimMessage" aria-live="polite"></p>
+</section>
+
+<section class="card">
+  <h2>5. ✅ Missies beoordelen</h2>
+  <div id="missionReview"></div>
+</section>
+
+<section class="card">
+  <h2>6. 💡 Infopunt en spelinstellingen</h2>
+  <p>In de definitieve versie verdienen teams tips door ter plaatse raadsels op te lossen.</p>
+  <div class="row">
+    <label for="tipTeam">Team</label>
+    <select id="tipTeam"></select>
+    <label for="tipBox">Tip over box</label>
+    <select id="tipBox"></select>
+    <button id="giveTip">Voorbeeldtip toekennen</button>
+  </div>
+  <div id="tipsOverview"></div>
+  <p><small>De wisselende toegangscode, raadsels en automatische tiptoekenning worden later met Supabase verbonden.</small></p>
+</section>
+
+<section class="card">
+  <h2>7. 🏆 Prijsuitreiking</h2>
+  <p>Onthul de boxwaarden en bereken de eindscore inclusief behaalde geheime missies.</p>
+  <button id="awards">Start prijsuitreiking</button>
+  <div id="awardsResult" class="hidden"></div>
+</section>
+
+<footer>MIDNIGHT MYSTERY | DEMO ZONDER SUPABASE</footer>
 
 </div>
 
 <script>
+"use strict";
 
-// SUPABASE-INSTELLINGEN
+const teamNames=["Team 1","Team 2","Team 3"];
+const colors=["Geel","Rood","Blauw","Groen","Paars"];
+const colorCodes={
+  Geel:"#d6a52b",
+  Rood:"#bd5252",
+  Blauw:"#417fb8",
+  Groen:"#438e70",
+  Paars:"#8662ad"
+};
 
-const SUPABASE_URL =
-  "https://hildelavrijsen-hue.github.io/midnightmystery/Spelleider.html";
+const missionList=[
+  {id:1,name:"Verzamel vier specifieke boxen",description:"Bezit box 1, 2, 3 en 4.",points:5000},
+  {id:2,name:"Verover alle gele boxen",description:"Bezit alle gele boxen.",points:6000},
+  {id:3,name:"Bereik een totale boxwaarde",description:"Verzamel minstens 30000 punten aan boxwaarde.",points:5000},
+  {id:4,name:"Beperk een ander team",description:"Zorg dat het doelteam maximaal twee boxen bezit.",points:5000,target:true},
+  {id:5,name:"Verzamel een combinatie",description:"Bezit box 2, 6, 7 en één box naar keuze.",points:5000},
+  {id:6,name:"Word boxenkoning",description:"Bezit minstens acht boxen.",points:6000},
+  {id:7,name:"Verzamel drie kleuren",description:"Bezit boxen uit minstens drie kleurcategorieën.",points:4000},
+  {id:8,name:"Verover de hoogste waarde",description:"Bezit minstens één box met een waarde van 18000 punten of meer.",points:5000},
+  {id:9,name:"Houd je rivalen achter je",description:"Bezit meer boxen dan het gekozen doelteam.",points:5000,target:true}
+];
 
-const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+const mixedValues=[
+  12000,3000,19000,7000,15000,
+  1000,17000,9000,20000,5000,
+  14000,2000,11000,18000,6000,
+  16000,4000,13000,8000,10000
+];
 
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginButton");
-const loginSection = document.getElementById("loginSection");
-const dashboardSection = document.getElementById("dashboardSection");
+let state;
 
-const teamsContainer = document.getElementById("teamsContainer");
-const message = document.getElementById("message");
-
-const refreshButton = document.getElementById("refreshButton");
-const logoutButton = document.getElementById("logoutButton");
-
-let accessToken = null;
-let teams = [];
-let missies = [];
-
-function showMessage(text, type = "") {
-  message.textContent = text;
-  message.className = "message";
-  if (type) message.classList.add(type);
+function initialState(){
+  return {
+    locked:true,
+    boxes:Array.from({length:20},(_,i)=>({
+      number:i+1,
+      color:colors[Math.floor(i/4)],
+      value:mixedValues[i],
+      owner:null
+    })),
+    teams:teamNames.map((name,i)=>({
+      id:i+1,
+      name,
+      mission:null,
+      target:null,
+      achieved:false,
+      tips:[]
+    })),
+    awards:false
+  };
 }
 
-async function apiRequest(path, body = {}) {
+function el(id){return document.getElementById(id);}
+function option(value,text){
+  const o=document.createElement("option");
+  o.value=value;
+  o.textContent=text;
+  return o;
+}
+function setOptions(select,items){
+  select.replaceChildren(...items);
+}
+function teamName(id){
+  return state.teams.find(t=>t.id===id)?.name||"Vrij";
+}
+function owned(teamId){
+  return state.boxes.filter(b=>b.owner===teamId);
+}
+function setText(id,text){el(id).textContent=text;}
 
-  const response = await fetch(
-    SUPABASE_URL + path,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify(body)
-    }
-  );
+function render(){
+  const free=state.boxes.filter(b=>b.owner===null).length;
+  if(free===0)state.locked=true;
 
-  const data = await response.json();
+  setText("status",state.locked?"🔒 Spelstatus: GELOCKT":"🔓 Spelstatus: ZOEKEN");
+  el("lockNotice").classList.toggle("hidden",!state.locked);
 
-  if (!response.ok) {
-    throw new Error(
-      data.message || "Er is een fout opgetreden."
-    );
-  }
+  const stats=el("stats");
+  stats.replaceChildren();
+  state.teams.forEach(t=>{
+    const d=document.createElement("div");
+    d.className="team";
+    d.textContent=t.name+": "+owned(t.id).length+" boxen";
+    stats.appendChild(d);
+  });
+  const freeCard=document.createElement("div");
+  freeCard.className="team";
+  freeCard.textContent="Vrije boxen: "+free;
+  stats.appendChild(freeCard);
 
-  return data;
+  renderMissions();
+  renderBoxes();
+  renderReview();
+  renderTips();
+  renderControls();
+  renderAwards();
 }
 
-// AANMELDEN
+function renderMissions(){
+  const wrap=el("missionManager");
+  wrap.replaceChildren();
 
-loginForm.addEventListener("submit", async (event) => {
+  state.teams.forEach(t=>{
+    const card=document.createElement("div");
+    card.className="team";
+    const h=document.createElement("h3");
+    h.textContent=t.name;
 
-  event.preventDefault();
+    const label=document.createElement("label");
+    label.textContent="Geheime missie";
 
-  loginButton.disabled = true;
-  showMessage("");
+    const select=document.createElement("select");
+    select.appendChild(option("","Geen missie"));
+    missionList.forEach(m=>select.appendChild(option(m.id,m.name+" ("+m.points+" punten)")));
+    select.value=t.mission??"";
 
-  try {
+    const targetLabel=document.createElement("label");
+    targetLabel.textContent="Doelteam";
+    const target=document.createElement("select");
+    target.appendChild(option("","Geen doelteam"));
+    state.teams.filter(x=>x.id!==t.id).forEach(x=>target.appendChild(option(x.id,x.name)));
+    target.value=t.target??"";
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const desc=document.createElement("p");
+    const updateDescription=()=>{
+      const m=missionList.find(x=>x.id===Number(select.value));
+      desc.textContent=m?m.description:"Nog geen missie toegewezen.";
+      target.disabled=!m?.target;
+    };
+    select.addEventListener("change",updateDescription);
+    updateDescription();
 
-    const response = await fetch(
-      SUPABASE_URL + "/auth/v1/token?grant_type=password",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({ email, password })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || !data.access_token) {
-      throw new Error("Aanmelden mislukt.");
-    }
-
-    accessToken = data.access_token;
-
-    // Controleer spelleidersrechten door overzicht op te halen.
-    await loadData();
-
-    document.getElementById("password").value = "";
-
-    loginSection.classList.add("hidden");
-    dashboardSection.classList.remove("hidden");
-
-    showMessage("Aanmelding geslaagd!", "success");
-
-  } catch (error) {
-
-    accessToken = null;
-    showMessage(
-      "Aanmelden mislukt of geen spelleidersrechten.",
-      "error"
-    );
-
-  } finally {
-    loginButton.disabled = false;
-  }
-
-});
-
-// GEGEVENS OPHALEN
-
-async function loadData() {
-
-  const data = await apiRequest(
-    "/rest/v1/rpc/mm_spelleider_overzicht"
-  );
-
-  teams = data.teams || [];
-  missies = data.missies || [];
-
-  renderTeams();
-}
-
-// TEAMS TONEN
-
-function renderTeams() {
-
-  teamsContainer.replaceChildren();
-
-  teams.forEach(team => {
-
-    const card = document.createElement("div");
-    card.className = "team-card";
-
-    const title = document.createElement("h3");
-    title.textContent = team.naam;
-
-    const missieLabel = document.createElement("label");
-    missieLabel.textContent = "Geheime missie";
-
-    const missieSelect = document.createElement("select");
-
-    const emptyOption = document.createElement("option");
-    emptyOption.value = "";
-    emptyOption.textContent = "Geen missie toegewezen";
-    missieSelect.appendChild(emptyOption);
-
-    missies.forEach(missie => {
-      const option = document.createElement("option");
-      option.value = missie.id;
-      option.textContent =
-        missie.naam + " (" + missie.bonuspunten + " punten)";
-      missieSelect.appendChild(option);
+    const save=document.createElement("button");
+    save.textContent="Missie opslaan";
+    save.addEventListener("click",()=>{
+      t.mission=select.value?Number(select.value):null;
+      t.target=target.value?Number(target.value):null;
+      t.achieved=false;
+      state.awards=false;
+      render();
     });
 
-    missieSelect.value = team.missie_id ?? "";
+    card.append(h,label,select,desc,targetLabel,target,save);
+    wrap.appendChild(card);
+  });
+}
 
-    const doelLabel = document.createElement("label");
-    doelLabel.textContent = "Doelteam (indien nodig)";
+function renderBoxes(){
+  const grid=el("boxGrid");
+  grid.replaceChildren();
 
-    const doelSelect = document.createElement("select");
+  state.boxes.forEach(b=>{
+    const div=document.createElement("div");
+    div.className="box";
+    if(b.owner!==null){
+      div.style.background=colorCodes[b.color];
+    }
 
-    const noTarget = document.createElement("option");
-    noTarget.value = "";
-    noTarget.textContent = "Geen doelteam";
-    doelSelect.appendChild(noTarget);
+    const number=document.createElement("strong");
+    number.textContent="BOX "+b.number;
+    div.appendChild(number);
 
-    teams
-      .filter(t => t.id !== team.id)
-      .forEach(t => {
-        const option = document.createElement("option");
-        option.value = t.id;
-        option.textContent = t.naam;
-        doelSelect.appendChild(option);
-      });
+    if(b.owner!==null){
+      const owner=document.createElement("span");
+      owner.className="owner";
+      owner.textContent=teamName(b.owner);
+      div.appendChild(owner);
+    }else{
+      div.appendChild(document.createTextNode("Vrij"));
+    }
+    grid.appendChild(div);
+  });
+}
 
-    doelSelect.value = team.doelteam_id ?? "";
+function renderControls(){
+  const allBoxes=state.boxes.map(b=>option(b.number,"Box "+b.number));
+  setOptions(el("claimBox"),allBoxes);
+  setOptions(el("tipBox"),state.boxes.map(b=>option(b.number,"Box "+b.number)));
 
-    const checkboxRow = document.createElement("div");
-    checkboxRow.className = "checkbox-row";
+  const claimed=state.boxes.filter(b=>b.owner!==null);
+  setOptions(el("duelBox"),claimed.length
+    ?claimed.map(b=>option(b.number,"Box "+b.number+" ("+teamName(b.owner)+")"))
+    :[option("","Geen geclaimde boxen")]);
 
-    const behaaldCheckbox = document.createElement("input");
-    behaaldCheckbox.type = "checkbox";
-    behaaldCheckbox.checked = team.missie_behaald === true;
-
-    const behaaldLabel = document.createElement("label");
-    behaaldLabel.textContent = "Missie behaald";
-
-    checkboxRow.append(behaaldCheckbox, behaaldLabel);
-
-    const saveButton = document.createElement("button");
-    saveButton.type = "button";
-    saveButton.textContent = "Missie opslaan";
-
-    saveButton.addEventListener("click", async () => {
-
-      saveButton.disabled = true;
-      showMessage("");
-
-      try {
-
-        await apiRequest(
-          "/rest/v1/rpc/mm_beheer_missie",
-          {
-            p_team_id: team.id,
-            p_missie_id: missieSelect.value
-              ? Number(missieSelect.value)
-              : null,
-            p_doelteam_id: doelSelect.value
-              ? Number(doelSelect.value)
-              : null,
-            p_behaald: behaaldCheckbox.checked
-          }
-        );
-
-        showMessage(
-          "Missie voor " + team.naam + " opgeslagen!",
-          "success"
-        );
-
-        await loadData();
-
-      } catch (error) {
-
-        showMessage(
-          "Opslaan mislukt: " + error.message,
-          "error"
-        );
-
-      } finally {
-        saveButton.disabled = false;
-      }
-
-    });
-
-    card.append(
-      title,
-      missieLabel,
-      missieSelect,
-      doelLabel,
-      doelSelect,
-      checkboxRow,
-      saveButton
-    );
-
-    teamsContainer.appendChild(card);
-
+  ["claimTeam","duelTeam","tipTeam"].forEach(id=>{
+    setOptions(el(id),state.teams.map(t=>option(t.id,t.name)));
   });
 
+  el("claim").disabled=state.locked||state.boxes.every(b=>b.owner!==null);
+  el("transfer").disabled=claimed.length===0;
+  el("unlock").disabled=!state.locked||state.boxes.every(b=>b.owner!==null);
+  el("lock").disabled=state.locked;
 }
 
-// VERNIEUWEN
+function renderReview(){
+  const wrap=el("missionReview");
+  wrap.replaceChildren();
 
-refreshButton.addEventListener("click", async () => {
+  state.teams.forEach(t=>{
+    const div=document.createElement("div");
+    div.className="row";
+    const m=missionList.find(x=>x.id===t.mission);
+    const label=document.createElement("label");
+    label.textContent=t.name+": "+(m?.name||"Geen missie");
 
-  try {
-    await loadData();
-    showMessage("Gegevens vernieuwd.", "success");
-  } catch (error) {
-    showMessage("Vernieuwen mislukt.", "error");
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.checked=t.achieved;
+    check.disabled=!m;
+    check.addEventListener("change",()=>{
+      t.achieved=check.checked;
+      state.awards=false;
+      renderAwards();
+    });
+
+    div.append(label,check,document.createTextNode("Behaald"));
+    wrap.appendChild(div);
+  });
+}
+
+function renderTips(){
+  const wrap=el("tipsOverview");
+  wrap.replaceChildren();
+
+  state.teams.forEach(t=>{
+    const p=document.createElement("p");
+    p.textContent=t.name+": "+(t.tips.length?t.tips.join(" | "):"Nog geen tips");
+    wrap.appendChild(p);
+  });
+}
+
+function renderAwards(){
+  const wrap=el("awardsResult");
+  wrap.classList.toggle("hidden",!state.awards);
+  if(!state.awards)return;
+  wrap.replaceChildren();
+
+  const sorted=state.teams.map(t=>{
+    const boxes=owned(t.id);
+    const boxPoints=boxes.reduce((sum,b)=>sum+b.value,0);
+    const mission=missionList.find(m=>m.id===t.mission);
+    const bonus=t.achieved?(mission?.points||0):0;
+    return {t,boxes,boxPoints,bonus,total:boxPoints+bonus};
+  }).sort((a,b)=>b.total-a.total);
+
+  sorted.forEach((r,i)=>{
+    const div=document.createElement("div");
+    div.className="result";
+    const h=document.createElement("h3");
+    h.textContent=(i+1)+". "+r.t.name+" — "+r.total+" punten";
+    const p=document.createElement("p");
+    p.textContent="Boxen: "+(r.boxes.length
+      ?r.boxes.map(b=>"#"+b.number+" ("+b.value+")").join(", ")
+      :"geen");
+    const score=document.createElement("p");
+    score.textContent="Boxpunten: "+r.boxPoints+" | Missiebonus: "+r.bonus;
+    div.append(h,p,score);
+    wrap.appendChild(div);
+  });
+}
+
+el("unlock").addEventListener("click",()=>{
+  state.locked=false;
+  render();
+});
+el("lock").addEventListener("click",()=>{
+  state.locked=true;
+  render();
+});
+el("reset").addEventListener("click",()=>{
+  if(confirm("Wil je alle demogegevens wissen en opnieuw beginnen?")){
+    state=initialState();
+    setText("claimMessage","");
+    setText("transferMessage","");
+    render();
   }
-
+});
+el("claim").addEventListener("click",()=>{
+  const b=state.boxes.find(x=>x.number===Number(el("claimBox").value));
+  const team=Number(el("claimTeam").value);
+  if(state.locked){
+    setText("claimMessage","De boxen zijn gelockt.");
+  }else if(!b||b.owner!==null){
+    setText("claimMessage","Deze box is al geclaimd.");
+  }else{
+    b.owner=team;
+    state.awards=false;
+    setText("claimMessage","Box "+b.number+" geclaimd door "+teamName(team)+".");
+    render();
+  }
+});
+el("transfer").addEventListener("click",()=>{
+  const b=state.boxes.find(x=>x.number===Number(el("duelBox").value));
+  const team=Number(el("duelTeam").value);
+  if(!b||b.owner===null||b.owner===team){
+    setText("transferMessage","Kies een geclaimde box en een ander team.");
+    return;
+  }
+  b.owner=team;
+  state.awards=false;
+  setText("transferMessage","Box "+b.number+" overgedragen aan "+teamName(team)+".");
+  render();
+});
+el("giveTip").addEventListener("click",()=>{
+  const t=state.teams.find(x=>x.id===Number(el("tipTeam").value));
+  const n=Number(el("tipBox").value);
+  if(t){
+    const tip="Box "+n+": mysterieuze aanwijzing";
+    if(!t.tips.includes(tip))t.tips.push(tip);
+    renderTips();
+  }
+});
+el("awards").addEventListener("click",()=>{
+  state.awards=true;
+  renderAwards();
 });
 
-// AFMELDEN
-
-logoutButton.addEventListener("click", async () => {
-
-  if (accessToken) {
-    try {
-      await fetch(
-        SUPABASE_URL + "/auth/v1/logout",
-        {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + accessToken
-          }
-        }
-      );
-    } catch (error) {
-      console.error("Afmelden niet bevestigd.");
-    }
-  }
-
-  accessToken = null;
-  teams = [];
-  missies = [];
-
-  teamsContainer.replaceChildren();
-
-  dashboardSection.classList.add("hidden");
-  loginSection.classList.remove("hidden");
-
-  showMessage("Je bent afgemeld.");
-
-});
-
+state=initialState();
+render();
 </script>
-
 </body>
 </html>
