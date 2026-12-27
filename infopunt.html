@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Midnight Mystery | Infopunt</title>
 
 <style>
@@ -13,11 +12,11 @@
 
 body {
   margin: 0;
-  background: linear-gradient(145deg, #080d19, #17243a);
-  color: white;
-  font-family: Arial, sans-serif;
-  padding: 20px;
   min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(145deg,#080d19,#17243a);
+  color: white;
+  font-family: Arial,sans-serif;
 }
 
 .container {
@@ -34,13 +33,12 @@ header {
   font-size: 55px;
 }
 
-h1 {
+h1,h2 {
   color: #f5c76a;
-  letter-spacing: 2px;
 }
 
-h2 {
-  color: #f5c76a;
+h1 {
+  letter-spacing: 2px;
 }
 
 .subtitle {
@@ -69,8 +67,13 @@ button {
 }
 
 button:disabled {
-  opacity: 0.5;
-  cursor: wait;
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 
 .secondary {
@@ -79,22 +82,21 @@ button:disabled {
 }
 
 .hidden {
-  display: none;
-}
-
-.timer {
-  font-size: 38px;
-  font-weight: bold;
-  text-align: center;
-  color: #ffb4b4;
-  margin: 15px 0;
+  display: none !important;
 }
 
 .notice {
   background: #4b2630;
+  padding: 18px;
   border-radius: 10px;
-  padding: 15px;
   text-align: center;
+}
+
+.timer {
+  font-size: 42px;
+  font-weight: bold;
+  color: #ffb4b4;
+  margin: 18px 0;
 }
 
 .question {
@@ -104,17 +106,11 @@ button:disabled {
 }
 
 .answer {
-  display: block;
-  width: 100%;
-  margin: 10px 0;
-  padding: 17px;
   background: #101827;
   color: white;
   border: 2px solid #526078;
-  border-radius: 10px;
   text-align: left;
-  font-size: 16px;
-  cursor: pointer;
+  line-height: 1.5;
 }
 
 .answer.selected {
@@ -122,12 +118,8 @@ button:disabled {
   background: #34445d;
 }
 
-.answer:disabled {
-  opacity: 0.6;
-}
-
 .message {
-  margin-top: 20px;
+  margin: 20px 0;
   line-height: 1.6;
   text-align: center;
 }
@@ -151,8 +143,14 @@ button:disabled {
 footer {
   text-align: center;
   color: #8493ac;
-  margin-top: 30px;
+  margin: 30px 0;
   font-size: 13px;
+}
+
+@media(max-width:480px) {
+  body { padding: 12px; }
+  .card { padding: 18px; }
+  h1 { font-size: 28px; }
 }
 </style>
 </head>
@@ -177,12 +175,16 @@ footer {
   </p>
 
   <p>
-    ⚠️ Iedere keer dat jullie een nieuwe puzzel
-    starten, kunnen jullie gedurende vijf minuten
-    geen boxen claimen.
+    ⚠️ Bij iedere nieuwe puzzel kunnen jullie
+    gedurende vijf minuten geen boxen claimen.
   </p>
 
-  <button type="button" id="startButton">
+  <p>
+    Ook wanneer jullie de puzzel sneller oplossen,
+    blijft de blokkering gelden.
+  </p>
+
+  <button type="button" id="startButton" disabled>
     🧩 Start een nieuwe puzzel
   </button>
 
@@ -199,8 +201,12 @@ footer {
     <div id="timer" class="timer">05:00</div>
 
     <p>
-      Jullie mogen ondertussen verder puzzels oplossen.
-      Iedere nieuwe puzzel verlengt de blokkering.
+      Jullie mogen ondertussen verder puzzelen.
+    </p>
+
+    <p>
+      Iedere nieuwe puzzel start opnieuw
+      een blokkering van vijf minuten.
     </p>
 
   </div>
@@ -230,19 +236,20 @@ footer {
   </button>
 
   <div id="tipsContainer">
-    Nog geen tips geladen.
+    Tips worden geladen...
   </div>
 
 </section>
 
-<div id="message"
-     class="message"
-     role="status"
-     aria-live="polite">
+<div
+  id="message"
+  class="message"
+  role="status"
+  aria-live="polite">
 </div>
 
 <footer>
-  MIDNIGHT MYSTERY | INFO PUNT
+  MIDNIGHT MYSTERY | INFOPUNT
 </footer>
 
 </div>
@@ -256,7 +263,9 @@ const SUPABASE_URL =
   "https://eledlbsztgcehlxglhcc.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
+
+// ELEMENTEN
 
 const startButton =
   document.getElementById("startButton");
@@ -288,93 +297,111 @@ const tipsContainer =
 const refreshTipsButton =
   document.getElementById("refreshTips");
 
+// SPELGEGEVENS
+
 let currentSessionId = null;
 let selectedAnswer = null;
 let blockedUntil = null;
 let requestBusy = false;
 
-// De teamlogin bewaart de token in sessionStorage.
+// TEAMTOKEN
 
 function getToken() {
   return sessionStorage.getItem("midnight_token");
 }
 
-function showMessage(text, type = "") {
+// MELDINGEN
+
+function showMessage(text,type="") {
   messageElement.textContent = text;
   messageElement.className = "message";
 
-  if (type) {
+  if(type) {
     messageElement.classList.add(type);
   }
 }
 
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
+// TIJD WEERGEVEN
 
-  return String(minutes).padStart(2, "0") +
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds/60);
+  const remainder = seconds%60;
+
+  return String(minutes).padStart(2,"0") +
     ":" +
-    String(remainder).padStart(2, "0");
+    String(remainder).padStart(2,"0");
 }
+
+// AFTELKLOK BIJWERKEN
 
 function updateTimer() {
 
-  if (!blockedUntil) {
+  if(blockedUntil === null) {
     timerSection.classList.add("hidden");
     return;
   }
 
-  const seconds = Math.max(
+  const remaining = Math.max(
     0,
-    Math.ceil((blockedUntil - Date.now()) / 1000)
+    Math.ceil((blockedUntil-Date.now())/1000)
   );
 
-  if (seconds === 0) {
+  if(remaining === 0) {
+    blockedUntil = null;
     timerElement.textContent = "00:00";
     timerSection.classList.add("hidden");
     return;
   }
 
   timerSection.classList.remove("hidden");
-  timerElement.textContent = formatTime(seconds);
+
+  timerElement.textContent =
+    formatTime(remaining);
 }
+
+// BLOKKEERTIJD INSTELLEN
 
 function setBlockedUntil(value) {
 
-  const timestamp = Date.parse(value);
-
-  if (!Number.isFinite(timestamp)) {
+  if(!value) {
+    blockedUntil = null;
+    updateTimer();
     return;
   }
 
-  if (!blockedUntil || timestamp > blockedUntil) {
-    blockedUntil = timestamp;
+  const timestamp = Date.parse(value);
+
+  if(!Number.isFinite(timestamp)) {
+    blockedUntil = null;
+    updateTimer();
+    return;
   }
 
+  blockedUntil = timestamp;
   updateTimer();
 }
 
-async function apiRequest(actie, extra = {}) {
+// VERBINDING MET SUPABASE
+
+async function apiRequest(actie,extra={}) {
 
   const token = getToken();
 
-  if (!token) {
+  if(!token) {
     throw new Error(
-      "Meld jullie eerst aan op de teamlogin."
+      "Meld jullie eerst aan via de teamlogin."
     );
   }
 
   const response = await fetch(
     SUPABASE_URL + "/functions/v1/midnight-infopunt",
     {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY
       },
-
-      body: JSON.stringify({
+      body:JSON.stringify({
         token,
         actie,
         ...extra
@@ -384,7 +411,7 @@ async function apiRequest(actie, extra = {}) {
 
   const data = await response.json();
 
-  if (!response.ok || data.success === false) {
+  if(!response.ok || data.success === false) {
     throw new Error(
       data.melding || "Er is iets misgelopen."
     );
@@ -393,11 +420,66 @@ async function apiRequest(actie, extra = {}) {
   return data;
 }
 
-// PUZZEL STARTEN
+// ACTUELE BLOKKERING OPHALEN
 
-startButton.addEventListener("click", async () => {
+async function loadBlocking() {
 
-  if (requestBusy) return;
+  const data = await apiRequest("blokkering");
+
+  setBlockedUntil(data.geblokkeerd_tot);
+
+  return data;
+}
+
+// PUZZEL TONEN
+
+function showPuzzle(data) {
+
+  currentSessionId = data.sessie_id;
+  selectedAnswer = null;
+
+  questionElement.textContent = data.vraag;
+
+  answersElement.replaceChildren();
+
+  ["A","B","C","D"].forEach(letter=>{
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "answer";
+
+    button.textContent =
+      letter + ". " + data.opties[letter];
+
+    button.addEventListener("click",()=>{
+
+      selectedAnswer = letter;
+
+      answersElement
+        .querySelectorAll(".answer")
+        .forEach(b=>{
+          b.classList.remove("selected");
+        });
+
+      button.classList.add("selected");
+
+      submitButton.disabled = false;
+    });
+
+    answersElement.appendChild(button);
+  });
+
+  submitButton.disabled = true;
+
+  puzzleSection.classList.remove("hidden");
+}
+
+// NIEUWE PUZZEL STARTEN
+
+startButton.addEventListener("click",async()=>{
+
+  if(requestBusy) return;
 
   requestBusy = true;
   startButton.disabled = true;
@@ -408,70 +490,40 @@ startButton.addEventListener("click", async () => {
 
     const data = await apiRequest("start");
 
-    currentSessionId = data.sessie_id;
-    selectedAnswer = null;
-
     setBlockedUntil(data.geblokkeerd_tot);
 
-    questionElement.textContent = data.vraag;
-
-    answersElement.replaceChildren();
-
-    ["A", "B", "C", "D"].forEach(letter => {
-
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "answer";
-
-      button.textContent =
-        letter + ". " + data.opties[letter];
-
-      button.addEventListener("click", () => {
-
-        selectedAnswer = letter;
-
-        document.querySelectorAll(".answer")
-          .forEach(b => b.classList.remove("selected"));
-
-        button.classList.add("selected");
-
-        submitButton.disabled = false;
-
-      });
-
-      answersElement.appendChild(button);
-
-    });
-
-    submitButton.disabled = true;
-
-    puzzleSection.classList.remove("hidden");
+    showPuzzle(data);
 
     showMessage(
       "Puzzel gestart! Kies het juiste antwoord."
     );
 
-  } catch (error) {
+  } catch(error) {
 
-    showMessage(error.message, "error");
+    showMessage(error.message,"error");
+
+    // Herstel de actuele blokkering indien mogelijk.
+    try {
+      await loadBlocking();
+    } catch {
+      // De oorspronkelijke foutmelding blijft zichtbaar.
+    }
 
   } finally {
 
     requestBusy = false;
     startButton.disabled = false;
-
   }
 
 });
 
 // ANTWOORD CONTROLEREN
 
-submitButton.addEventListener("click", async () => {
+submitButton.addEventListener("click",async()=>{
 
-  if (
+  if(
     requestBusy ||
-    !currentSessionId ||
+    currentSessionId === null ||
     !selectedAnswer
   ) {
     return;
@@ -487,12 +539,18 @@ submitButton.addEventListener("click", async () => {
     const data = await apiRequest(
       "antwoord",
       {
-        sessie_id: currentSessionId,
-        antwoord: selectedAnswer
+        sessie_id:currentSessionId,
+        antwoord:selectedAnswer
       }
     );
 
-    if (data.correct === true) {
+    // De puzzel is beantwoord.
+    currentSessionId = null;
+    selectedAnswer = null;
+
+    puzzleSection.classList.add("hidden");
+
+    if(data.correct === true) {
 
       showMessage(
         "✅ Goed gedaan! Jullie hebben een tip verdiend!",
@@ -511,20 +569,16 @@ submitButton.addEventListener("click", async () => {
 
     }
 
-    currentSessionId = null;
-    selectedAnswer = null;
+  } catch(error) {
 
-    puzzleSection.classList.add("hidden");
+    showMessage(error.message,"error");
 
-  } catch (error) {
-
-    showMessage(error.message, "error");
+    // Laat opnieuw proberen toe bij een verbindingsfout.
     submitButton.disabled = false;
 
   } finally {
 
     requestBusy = false;
-
   }
 
 });
@@ -541,7 +595,7 @@ async function loadTips() {
 
     tipsContainer.replaceChildren();
 
-    if (!data.tips || data.tips.length === 0) {
+    if(!data.tips || data.tips.length === 0) {
 
       tipsContainer.textContent =
         "Jullie hebben nog geen tips verdiend.";
@@ -549,57 +603,107 @@ async function loadTips() {
       return;
     }
 
-    data.tips.forEach(tip => {
+    data.tips.forEach(tip=>{
 
       const div = document.createElement("div");
       div.className = "tip";
 
       const title = document.createElement("strong");
-      title.textContent = "📦 Box " + tip.box_nummer;
+      title.textContent =
+        "📦 Box " + tip.box_nummer;
 
       const text = document.createElement("p");
       text.textContent = tip.tip;
 
-      div.append(title, text);
+      div.append(title,text);
 
       tipsContainer.appendChild(div);
-
     });
 
-  } catch (error) {
+  } catch(error) {
 
-    tipsContainer.textContent = error.message;
+    tipsContainer.textContent =
+      "Tips ophalen mislukt: " + error.message;
 
   } finally {
 
     refreshTipsButton.disabled = false;
+  }
+
+}
+
+refreshTipsButton.addEventListener(
+  "click",
+  loadTips
+);
+
+// TIMER IEDERE SECONDE BIJWERKEN
+
+setInterval(updateTimer,1000);
+
+// BIJ TERUGKEREN NAAR DE PAGINA
+// BLOKKERING OPNIEUW SYNCHRONISEREN
+
+document.addEventListener(
+  "visibilitychange",
+  async()=>{
+
+    if(
+      document.visibilityState === "visible" &&
+      getToken()
+    ) {
+      try {
+        await loadBlocking();
+      } catch(error) {
+        showMessage(error.message,"error");
+      }
+    }
+
+  }
+);
+
+// STARTCONTROLE
+
+async function initialize() {
+
+  startButton.disabled = true;
+
+  if(!getToken()) {
+
+    tipsContainer.textContent =
+      "Meld jullie eerst aan via de teamlogin.";
+
+    showMessage(
+      "Meld jullie eerst aan via de teamlogin.",
+      "error"
+    );
+
+    return;
+  }
+
+  showMessage("Spelgegevens worden geladen...");
+
+  try {
+
+    // Haal de blokkering op uit Supabase.
+    await loadBlocking();
+
+    startButton.disabled = false;
+
+    showMessage("");
+
+    // Haal de verdiende tips op.
+    await loadTips();
+
+  } catch(error) {
+
+    showMessage(error.message,"error");
 
   }
 
 }
 
-refreshTipsButton.addEventListener("click", loadTips);
-
-// TIMER
-
-setInterval(updateTimer, 1000);
-
-// STARTCONTROLE
-
-if (!getToken()) {
-
-  startButton.disabled = true;
-
-  showMessage(
-    "Meld jullie eerst aan via de teamlogin.",
-    "error"
-  );
-
-} else {
-
-  loadTips();
-
-}
+initialize();
 
 </script>
 
