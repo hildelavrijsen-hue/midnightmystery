@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Midnight Mystery | Spelleider</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(145deg, #080d19, #17243a);
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+}
+
+.moon {
+  font-size: 60px;
+}
+
+h1 {
+  color: #f5c76a;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #b9c4d6;
+  margin-bottom: 30px;
+}
+
+.card {
+  background: #1b2940;
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid #36455d;
+}
+
+h2 {
+  color: #f5c76a;
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin: 20px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #526078;
+  background: #101827;
+  color: white;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid #f5c76a;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 8px;
+  background: #f5c76a;
+  color: #101827;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.message {
+  margin-top: 20px;
+  line-height: 1.5;
+}
+
+.error {
+  color: #ff9292;
+}
+
+.success {
+  color: #8fe0a8;
+}
+
+.hidden {
+  display: none;
+}
+
+.footer {
+  margin-top: 30px;
+  color: #8493ac;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="moon">🌙</div>
+
+  <h1>MIDNIGHT MYSTERY</h1>
+
+  <p class="subtitle">
+    Spelleidersdashboard
+  </p>
+
+  <div class="card">
+
+    <section id="loginSection">
+
+      <h2>🔐 Spelleider aanmelden</h2>
+
+      <p>
+        Meld je aan met je persoonlijke
+        spelleidersaccount.
+      </p>
+
+      <form id="loginForm">
+
+        <label for="email">E-mailadres</label>
+
+        <input
+          type="email"
+          id="email"
+          autocomplete="username"
+          required
+        >
+
+        <label for="password">Wachtwoord</label>
+
+        <input
+          type="password"
+          id="password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" id="loginButton">
+          Aanmelden als spelleider
+        </button>
+
+      </form>
+
+    </section>
+
+    <section id="welcomeSection" class="hidden">
+
+      <h2>Welkom terug! 🌙</h2>
+
+      <p>
+        Je bent aangemeld bij Supabase.
+      </p>
+
+      <p>
+        De controle van je spelleidersrechten
+        en het beheerdashboard
+        worden hierna gekoppeld.
+      </p>
+
+      <button type="button" id="logoutButton">
+        Afmelden
+      </button>
+
+    </section>
+
+    <div
+      id="message"
+      class="message"
+      role="status"
+      aria-live="polite">
+    </div>
+
+  </div>
+
+  <div class="footer">
+    MIDNIGHT MYSTERY | SPELLEIDER
+  </div>
+
+</div>
+
+<script>
+
+// VUL HIER JE SUPABASE-GEGEVENS IN
+
+const SUPABASE_URL =
+  "https://eledlbsztgcehlxglhcc.supabase.co/rest/v1/";
+
+const SUPABASE_KEY =
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+
+const form = document.getElementById("loginForm");
+const button = document.getElementById("loginButton");
+const message = document.getElementById("message");
+
+const loginSection =
+  document.getElementById("loginSection");
+
+const welcomeSection =
+  document.getElementById("welcomeSection");
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
+// Tijdelijke sessie, alleen in het geheugen.
+let accessToken = null;
+
+function showMessage(text, type = "") {
+  message.textContent = text;
+  message.className = "message";
+
+  if (type) {
+    message.classList.add(type);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  button.disabled = true;
+  button.textContent = "Aanmelden...";
+
+  showMessage("");
+
+  try {
+
+    const response = await fetch(
+      SUPABASE_URL + "/auth/v1/token?grant_type=password",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (
+      !response.ok ||
+      typeof data.access_token !== "string"
+    ) {
+      throw new Error("Aanmelden mislukt");
+    }
+
+    accessToken = data.access_token;
+
+    document.getElementById("password").value = "";
+
+    loginSection.classList.add("hidden");
+    welcomeSection.classList.remove("hidden");
+
+    showMessage(
+      "Aanmelding geslaagd!",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "Aanmelden mislukt. Controleer je e-mailadres en wachtwoord.",
+      "error"
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Aanmelden als spelleider";
+
+  }
+
+});
+
+logoutButton.addEventListener("click", async () => {
+
+  if (accessToken) {
+    try {
+      await fetch(
+        SUPABASE_URL + "/auth/v1/logout",
+        {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + accessToken
+          }
+        }
+      );
+    } catch (error) {
+      console.error("Afmelden niet bevestigd.");
+    }
+  }
+
+  accessToken = null;
+
+  welcomeSection.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+
+  showMessage("Je bent afgemeld.");
+
+});
+
+</script>
+
+</body>
+</html>
