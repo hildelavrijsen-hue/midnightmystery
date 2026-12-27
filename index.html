@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html lang="nl">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Midnight Mystery</title>
+<title>Midnight Mystery | Teamlogin</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -17,11 +14,7 @@ content="width=device-width, initial-scale=1.0">
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(
-    145deg,
-    #080d19,
-    #17243a
-  );
+  background: linear-gradient(145deg, #080d19, #17243a);
   color: white;
   font-family: Arial, sans-serif;
   display: flex;
@@ -32,39 +25,35 @@ body {
 
 .container {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   text-align: center;
 }
 
 .moon {
   font-size: 65px;
-  margin-bottom: 15px;
 }
 
 h1 {
   color: #f5c76a;
   font-size: 38px;
   letter-spacing: 3px;
-  margin-bottom: 10px;
 }
 
 .subtitle {
   color: #b9c4d6;
-  margin-bottom: 35px;
   line-height: 1.6;
+  margin-bottom: 35px;
 }
 
 .card {
   background: #1b2940;
-  padding: 35px 25px;
+  padding: 30px 25px;
   border-radius: 18px;
   border: 1px solid #36455d;
-  box-shadow: 0 15px 40px #0005;
 }
 
 h2 {
   color: #f5c76a;
-  margin-top: 0;
 }
 
 label {
@@ -91,7 +80,7 @@ input:focus {
 
 button {
   width: 100%;
-  margin-top: 22px;
+  margin-top: 18px;
   padding: 17px;
   background: #f5c76a;
   color: #101827;
@@ -105,6 +94,15 @@ button {
 button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.secondary {
+  background: #36455d;
+  color: white;
+}
+
+.hidden {
+  display: none;
 }
 
 .message {
@@ -126,6 +124,19 @@ button:disabled {
   font-size: 13px;
 }
 
+a {
+  color: #f5c76a;
+}
+
+@media(max-width:480px) {
+  h1 {
+    font-size: 30px;
+  }
+
+  .card {
+    padding: 22px;
+  }
+}
 </style>
 </head>
 
@@ -145,36 +156,61 @@ button:disabled {
 
   <div class="card">
 
-    <h2>🔐 Teamlogin</h2>
+    <section id="loginSection">
 
-    <p>
-      Voer jullie geheime teamcode in
-      om het mysterie te betreden.
-    </p>
+      <h2>🔐 Teamlogin</h2>
 
-    <form id="loginForm">
+      <p>
+        Voer jullie geheime teamcode in
+        om het mysterie te betreden.
+      </p>
 
-      <label for="teamcode">
-        Geheime teamcode
-      </label>
+      <form id="loginForm">
 
-      <input
-        type="text"
-        id="teamcode"
-        maxlength="8"
-        minlength="8"
-        placeholder="XXXXXXXX"
-        autocomplete="off"
-        autocapitalize="characters"
-        spellcheck="false"
-        required
-      >
+        <label for="teamcode">
+          Geheime teamcode
+        </label>
 
-      <button type="submit" id="loginButton">
-        Betreed het mysterie
+        <input
+          type="text"
+          id="teamcode"
+          maxlength="8"
+          minlength="8"
+          placeholder="XXXXXXXX"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          required
+        >
+
+        <button type="submit" id="loginButton">
+          Betreed het mysterie
+        </button>
+
+      </form>
+
+    </section>
+
+    <section id="welcomeSection" class="hidden">
+
+      <h2 id="welcomeTitle">Welkom!</h2>
+
+      <p>
+        Jullie zijn aangemeld bij Midnight Mystery.
+      </p>
+
+      <button type="button" id="infopuntButton">
+        🧩 Ga naar het infopunt
       </button>
 
-    </form>
+      <button
+        type="button"
+        id="logoutButton"
+        class="secondary">
+        Afmelden
+      </button>
+
+    </section>
 
     <div
       id="message"
@@ -186,14 +222,15 @@ button:disabled {
   </div>
 
   <div class="footer">
-    MIDNIGHT MYSTERY © 2026
+    MIDNIGHT MYSTERY
   </div>
 
 </div>
 
 <script>
+"use strict";
 
-// VUL HIER JE SUPABASE-GEGEVENS IN
+// SUPABASE-INSTELLINGEN
 
 const SUPABASE_URL =
   "https://eledlbsztgcehlxglhcc.supabase.co";
@@ -201,11 +238,123 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
 
-const form = document.getElementById("loginForm");
-const button = document.getElementById("loginButton");
-const message = document.getElementById("message");
+// ELEMENTEN
 
-form.addEventListener("submit", async (event) => {
+const loginForm =
+  document.getElementById("loginForm");
+
+const loginButton =
+  document.getElementById("loginButton");
+
+const loginSection =
+  document.getElementById("loginSection");
+
+const welcomeSection =
+  document.getElementById("welcomeSection");
+
+const welcomeTitle =
+  document.getElementById("welcomeTitle");
+
+const message =
+  document.getElementById("message");
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
+const infopuntButton =
+  document.getElementById("infopuntButton");
+
+// SESSIE BEWAREN
+
+function saveSession(data) {
+
+  const expiresAt =
+    Date.now() + data.geldig_seconden * 1000;
+
+  localStorage.setItem(
+    "midnight_token",
+    data.token
+  );
+
+  localStorage.setItem(
+    "midnight_team",
+    String(data.team_id)
+  );
+
+  localStorage.setItem(
+    "midnight_expires",
+    String(expiresAt)
+  );
+
+  // Oude sessieopslag opruimen.
+  sessionStorage.removeItem("midnight_token");
+  sessionStorage.removeItem("midnight_team");
+}
+
+function clearSession() {
+
+  localStorage.removeItem("midnight_token");
+  localStorage.removeItem("midnight_team");
+  localStorage.removeItem("midnight_expires");
+
+  sessionStorage.removeItem("midnight_token");
+  sessionStorage.removeItem("midnight_team");
+}
+
+function getSession() {
+
+  const token =
+    localStorage.getItem("midnight_token");
+
+  const team =
+    localStorage.getItem("midnight_team");
+
+  const expires =
+    Number(localStorage.getItem("midnight_expires"));
+
+  if (
+    !token ||
+    !/^[a-f0-9]{64}$/.test(token) ||
+    !team ||
+    !Number.isFinite(expires) ||
+    expires <= Date.now()
+  ) {
+    clearSession();
+    return null;
+  }
+
+  return {
+    token,
+    team
+  };
+}
+
+// MELDINGEN
+
+function showMessage(text, type = "") {
+
+  message.textContent = text;
+  message.className = "message";
+
+  if (type) {
+    message.classList.add(type);
+  }
+}
+
+// TEAM TONEN
+
+function showTeam(teamId) {
+
+  welcomeTitle.textContent =
+    "Welkom, Team " + teamId + "! 🌙";
+
+  loginSection.classList.add("hidden");
+  welcomeSection.classList.remove("hidden");
+}
+
+// AANMELDEN
+
+loginForm.addEventListener("submit", async (event) => {
 
   event.preventDefault();
 
@@ -215,18 +364,20 @@ form.addEventListener("submit", async (event) => {
     .trim()
     .toUpperCase();
 
-  message.textContent = "";
-  message.className = "message";
-
   if (!/^[A-HJ-NP-Z2-9]{8}$/.test(teamcode)) {
-    message.textContent =
-      "Voer een geldige teamcode van 8 tekens in.";
-    message.classList.add("error");
+
+    showMessage(
+      "Voer een geldige teamcode van 8 tekens in.",
+      "error"
+    );
+
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "Even controleren...";
+  loginButton.disabled = true;
+  loginButton.textContent = "Aanmelden...";
+
+  showMessage("");
 
   try {
 
@@ -241,53 +392,90 @@ form.addEventListener("submit", async (event) => {
         },
 
         body: JSON.stringify({
-          teamcode: teamcode
+          teamcode
         })
       }
     );
 
     const data = await response.json();
 
-    if (!response.ok || !data.success) {
-      throw new Error("Aanmelden mislukt");
+    if (
+      !response.ok ||
+      data.success !== true ||
+      typeof data.token !== "string" ||
+      !/^[a-f0-9]{64}$/.test(data.token) ||
+      !Number.isInteger(data.team_id) ||
+      !Number.isFinite(data.geldig_seconden) ||
+      data.geldig_seconden <= 0
+    ) {
+      throw new Error("Aanmelden mislukt.");
     }
 
-    // Bewaar de tijdelijke teamsessie.
-    // De geheime teamcode wordt niet opgeslagen.
+    saveSession(data);
 
-    sessionStorage.setItem(
-      "midnight_token",
-      data.token
+    document.getElementById("teamcode").value = "";
+
+    showTeam(data.team_id);
+
+    showMessage(
+      "Jullie zijn succesvol aangemeld!",
+      "success"
     );
-
-    sessionStorage.setItem(
-      "midnight_team",
-      String(data.team_id)
-    );
-
-    message.textContent =
-      "Welkom, team " + data.team_id +
-      "! Jullie zijn succesvol aangemeld.";
-
-    message.classList.add("success");
-
-    // De persoonlijke teampagina koppelen we later.
 
   } catch (error) {
 
-    message.textContent =
-      "Aanmelden mislukt. Controleer jullie teamcode.";
-
-    message.classList.add("error");
+    showMessage(
+      "Aanmelden mislukt. Controleer jullie teamcode.",
+      "error"
+    );
 
   } finally {
 
-    button.disabled = false;
-    button.textContent = "Betreed het mysterie";
+    loginButton.disabled = false;
 
+    loginButton.textContent =
+      "Betreed het mysterie";
   }
 
 });
+
+// INFOPUNT OPENEN
+
+infopuntButton.addEventListener("click", () => {
+
+  window.location.href = "infopunt.html";
+
+});
+
+// AFMELDEN
+
+logoutButton.addEventListener("click", () => {
+
+  clearSession();
+
+  welcomeSection.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+
+  showMessage(
+    "Jullie zijn afgemeld."
+  );
+
+});
+
+// BIJ OPENEN BESTAANDE SESSIE CONTROLEREN
+
+const existingSession = getSession();
+
+if (existingSession) {
+
+  showTeam(existingSession.team);
+
+  showMessage(
+    "Jullie zijn nog aangemeld.",
+    "success"
+  );
+
+}
 
 </script>
 
