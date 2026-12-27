@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html lang="nl">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Midnight Mystery | Spelleider</title>
 
 <style>
@@ -27,7 +24,7 @@ body {
 
 .container {
   width: 100%;
-  max-width: 460px;
+  max-width: 520px;
   text-align: center;
 }
 
@@ -79,7 +76,7 @@ input:focus {
 button {
   width: 100%;
   padding: 16px;
-  margin-top: 25px;
+  margin-top: 20px;
   border: none;
   border-radius: 8px;
   background: #f5c76a;
@@ -111,6 +108,15 @@ button:disabled {
   display: none;
 }
 
+.overview {
+  margin-top: 20px;
+  text-align: left;
+  background: #101827;
+  padding: 15px;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+
 .footer {
   margin-top: 30px;
   color: #8493ac;
@@ -127,9 +133,7 @@ button:disabled {
 
   <h1>MIDNIGHT MYSTERY</h1>
 
-  <p class="subtitle">
-    Spelleidersdashboard
-  </p>
+  <p class="subtitle">Spelleidersdashboard</p>
 
   <div class="card">
 
@@ -178,21 +182,16 @@ button:disabled {
         Je bent aangemeld bij Supabase.
       </p>
 
-      <p>
-        De controle van je spelleidersrechten
-        en het beheerdashboard
-        worden hierna gekoppeld.
-      </p>
-
       <button type="button" id="loadMissionsButton">
-  Bekijk teams en missies
-</button>
+        Bekijk teams en missies
+      </button>
 
-<div id="missionsOverview"
-     style="margin-top:20px;text-align:left;"
-     aria-live="polite">
-</div>
-          
+      <div
+        id="missionsOverview"
+        class="overview hidden"
+        aria-live="polite">
+      </div>
+
       <button type="button" id="logoutButton">
         Afmelden
       </button>
@@ -219,10 +218,10 @@ button:disabled {
 // VUL HIER JE SUPABASE-GEGEVENS IN
 
 const SUPABASE_URL =
-  "https://eledlbsztgcehlxglhcc.supabase.co";
+  "VUL_HIER_JE_PROJECT_URL_IN";
 
 const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+  "VUL_HIER_JE_PUBLISHABLE_KEY_IN";
 
 const form = document.getElementById("loginForm");
 const button = document.getElementById("loginButton");
@@ -237,7 +236,12 @@ const welcomeSection =
 const logoutButton =
   document.getElementById("logoutButton");
 
-// Tijdelijke sessie, alleen in het geheugen.
+const loadMissionsButton =
+  document.getElementById("loadMissionsButton");
+
+const missionsOverview =
+  document.getElementById("missionsOverview");
+
 let accessToken = null;
 
 function showMessage(text, type = "") {
@@ -248,6 +252,8 @@ function showMessage(text, type = "") {
     message.classList.add(type);
   }
 }
+
+// AANMELDEN
 
 form.addEventListener("submit", async (event) => {
 
@@ -297,10 +303,7 @@ form.addEventListener("submit", async (event) => {
     loginSection.classList.add("hidden");
     welcomeSection.classList.remove("hidden");
 
-    showMessage(
-      "Aanmelding geslaagd!",
-      "success"
-    );
+    showMessage("Aanmelding geslaagd!", "success");
 
   } catch (error) {
 
@@ -318,88 +321,13 @@ form.addEventListener("submit", async (event) => {
 
 });
 
-logoutButton.addEventListener("click", async () => {
-
-  if (accessToken) {
-    try {
-      await fetch(
-        SUPABASE_URL + "/auth/v1/logout",
-        {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + accessToken
-          }
-        }
-      );
-    } catch (error) {
-      console.error("Afmelden niet bevestigd.");
-    }
-  }
-
-  accessToken = null;
-
-  welcomeSection.classList.add("hidden");
-  loginSection.classList.remove("hidden");
-
-  showMessage("Je bent afgemeld.");
-
-});
-const loadMissionsButton =
-  document.getElementById("loadMissionsButton");
-
-const missionsOverview =
-  document.getElementById("missionsOverview");
+// TEAMS EN MISSIES OPHALEN
 
 loadMissionsButton.addEventListener("click", async () => {
 
+  missionsOverview.classList.remove("hidden");
   missionsOverview.textContent = "Gegevens ophalen...";
 
   if (!accessToken) {
     missionsOverview.textContent =
-      "Meld je eerst aan als spelleider.";
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      SUPABASE_URL + "/rest/v1/rpc/mm_spelleider_overzicht",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "Authorization": "Bearer " + accessToken
-        },
-        body: "{}"
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Gegevens ophalen mislukt");
-    }
-
-    const data = await response.json();
-
-    missionsOverview.replaceChildren();
-
-    const teams = document.createElement("p");
-    teams.textContent =
-      "Teams gevonden: " + (data.teams?.length ?? 0);
-
-    const missies = document.createElement("p");
-    missies.textContent =
-      "Missies gevonden: " + (data.missies?.length ?? 0);
-
-    missionsOverview.append(teams, missies);
-
-  } catch (error) {
-    missionsOverview.textContent =
-      "De gegevens konden niet worden opgehaald.";
-  }
-
-});
-</script>
-
-</body>
-</html>
+      "Meld je eerst
