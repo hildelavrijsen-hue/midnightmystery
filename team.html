@@ -324,7 +324,7 @@ const SUPABASE_URL =
   "https://eledlbsztgcehlxglhcc.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
 
 // ELEMENTEN
 
@@ -355,11 +355,18 @@ const tipsElement =
 const message =
   document.getElementById("message");
 
+const refreshButton =
+  document.getElementById("refreshButton");
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
 // SPELGEGEVENS
 
 let blockedUntil = null;
 let loading = false;
 let lastStatusKey = null;
+let loggingOut = false;
 
 const colorCodes = {
   geel: "#d6a52b",
@@ -743,7 +750,7 @@ async function loadTips() {
 
 async function refreshAll(silent=false) {
 
-  if (loading) return;
+  if (loading || loggingOut) return;
 
   loading = true;
 
@@ -754,7 +761,12 @@ async function refreshAll(silent=false) {
   try {
 
     await loadTeam();
+
+    if (loggingOut) return;
+
     await loadTips();
+
+    if (loggingOut) return;
 
     if (!silent && !gameStatus.classList.contains("locked")
         && !gameStatus.classList.contains("finale")) {
@@ -763,7 +775,9 @@ async function refreshAll(silent=false) {
 
   } catch (error) {
 
-    showMessage(error.message,"error");
+    if (!loggingOut) {
+      showMessage(error.message,"error");
+    }
 
   } finally {
 
@@ -775,13 +789,65 @@ async function refreshAll(silent=false) {
 
 // HANDMATIG VERNIEUWEN
 
-document.getElementById("refreshButton")
-  .addEventListener("click", () => refreshAll(false));
+refreshButton.addEventListener(
+  "click",
+  () => refreshAll(false)
+);
 
-// AFMELDEN
+// VEILIG AFMELDEN
 
-document.getElementById("logoutButton")
-  .addEventListener("click", () => {
+logoutButton.addEventListener("click", async () => {
+
+  if (loggingOut) return;
+
+  const session = getSession();
+
+  if (!session) {
+
+    localStorage.removeItem("midnight_token");
+    localStorage.removeItem("midnight_team");
+    localStorage.removeItem("midnight_expires");
+
+    window.location.href = "index.html";
+    return;
+  }
+
+  loggingOut = true;
+  logoutButton.disabled = true;
+  refreshButton.disabled = true;
+
+  showMessage("Veilig afmelden...");
+
+  try {
+
+    // Eerst de huidige sessie in Supabase intrekken.
+
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/midnight-team",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          token: session.token,
+          actie: "afmelden"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.success !== true) {
+      throw new Error(
+        data.melding ||
+        "Veilig afmelden is niet gelukt."
+      );
+    }
+
+    // Pas na bevestiging van Supabase
+    // de lokale sessie verwijderen.
 
     localStorage.removeItem("midnight_token");
     localStorage.removeItem("midnight_team");
@@ -789,7 +855,24 @@ document.getElementById("logoutButton")
 
     window.location.href = "index.html";
 
-  });
+  } catch (error) {
+
+    // De sessie blijft lokaal bewaard,
+    // zodat het team opnieuw kan proberen.
+
+    showMessage(
+      "Afmelden mislukt: " + error.message +
+      " Probeer opnieuw.",
+      "error"
+    );
+
+    loggingOut = false;
+    logoutButton.disabled = false;
+    refreshButton.disabled = false;
+
+  }
+
+});
 
 // AFTELKLOK IEDERE SECONDE
 
@@ -800,6 +883,7 @@ setInterval(updateTimer,1000);
 setInterval(() => {
 
   if (
+    !loggingOut &&
     document.visibilityState === "visible" &&
     getSession()
   ) {
@@ -817,6 +901,7 @@ document.addEventListener(
   () => {
 
     if (
+      !loggingOut &&
       document.visibilityState === "visible" &&
       getSession()
     ) {
