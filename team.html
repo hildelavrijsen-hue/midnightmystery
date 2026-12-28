@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Mystery | Mijn team</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:20px;
+  background:linear-gradient(145deg,#080d19,#17243a);
+  color:white;
+  font-family:Arial,sans-serif;
+}
+.container{max-width:850px;margin:auto}
+header{text-align:center;margin-bottom:25px}
+.moon{font-size:55px}
+h1,h2{color:#f5c76a}
+h1{letter-spacing:2px}
+.subtitle{color:#b9c4d6}
+.card{
+  background:#1b2940;
+  padding:24px;
+  border-radius:16px;
+  border:1px solid #36455d;
+  margin-bottom:20px;
+}
+button{
+  padding:15px 20px;
+  margin:6px;
+  border:0;
+  border-radius:9px;
+  background:#f5c76a;
+  color:#101827;
+  font-weight:bold;
+  cursor:pointer;
+}
+.secondary{background:#36455d;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{
+  padding:18px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:bold;
+  margin-top:15px;
+}
+.open{background:#173d30;color:#a6f0c2}
+.locked{background:#5a2c35;color:#ffd1d1}
+.timer{
+  font-size:35px;
+  color:#ffb4b4;
+  text-align:center;
+  margin:15px 0;
+}
+.box-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.box{
+  padding:15px 5px;
+  border-radius:10px;
+  text-align:center;
+  font-weight:bold;
+  background:#344054;
+}
+.tip{
+  background:#101827;
+  padding:15px;
+  border-radius:10px;
+  margin-top:10px;
+  border-left:4px solid #f5c76a;
+}
+.hidden{display:none!important}
+.message{text-align:center;margin:15px 0;line-height:1.6}
+.error{color:#ff9292}
+footer{text-align:center;color:#8493ac;margin:30px 0}
+@media(max-width:480px){
+  body{padding:10px}
+  .card{padding:16px}
+  .box-grid{gap:5px}
+  .box{padding:10px 2px;font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="moon">🌙</div>
+  <h1>MIDNIGHT MYSTERY</h1>
+  <p class="subtitle" id="teamName">
+    Mijn team
+  </p>
+</header>
+
+<section class="card">
+  <h2>🎮 Spelstatus</h2>
+  <div id="gameStatus" class="status">
+    Spelstatus laden...
+  </div>
+  <div id="blockingSection" class="hidden">
+    <h2>🔒 Tijdelijke claimblokkering</h2>
+    <p>
+      Jullie hebben een puzzel gestart.
+      Boxen claimen is tijdelijk niet mogelijk.
+    </p>
+    <div id="timer" class="timer">05:00</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>📦 Mijn boxen</h2>
+  <p id="boxCount"></p>
+  <div id="boxGrid" class="box-grid"></div>
+</section>
+
+<section class="card">
+  <h2>🎯 Mijn geheime missie</h2>
+  <div id="mission">
+    Missie laden...
+  </div>
+</section>
+
+<section class="card">
+  <h2>💡 Mijn verdiende tips</h2>
+  <div id="tips">
+    Tips laden...
+  </div>
+</section>
+
+<section class="card">
+  <button id="infopuntButton">
+    🧩 Ga naar het infopunt
+  </button>
+  <button id="refreshButton" class="secondary">
+    🔄 Gegevens vernieuwen
+  </button>
+  <button id="logoutButton" class="secondary">
+    Afmelden
+  </button>
+</section>
+
+<div id="message" class="message" aria-live="polite"></div>
+
+<footer>MIDNIGHT MYSTERY | MIJN TEAM</footer>
+
+</div>
+
+<script>
+"use strict";
+
+// SUPABASE-INSTELLINGEN
+
+const SUPABASE_URL =
+  "https://eledlbsztgcehlxglhcc.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+
+const teamName=document.getElementById("teamName");
+const gameStatus=document.getElementById("gameStatus");
+const blockingSection=document.getElementById("blockingSection");
+const timerElement=document.getElementById("timer");
+const boxGrid=document.getElementById("boxGrid");
+const boxCount=document.getElementById("boxCount");
+const missionElement=document.getElementById("mission");
+const tipsElement=document.getElementById("tips");
+const message=document.getElementById("message");
+
+let blockedUntil=null;
+
+const colorCodes={
+  geel:"#d6a52b",
+  rood:"#bd5252",
+  blauw:"#417fb8",
+  groen:"#438e70",
+  paars:"#8662ad"
+};
+
+function getSession(){
+  const token=localStorage.getItem("midnight_token");
+  const team=localStorage.getItem("midnight_team");
+  const expires=Number(localStorage.getItem("midnight_expires"));
+
+  if(!token||!/^[a-f0-9]{64}$/.test(token)||
+     !team||!Number.isFinite(expires)||expires<=Date.now()){
+    return null;
+  }
+  return {token,team};
+}
+
+function showMessage(text,type=""){
+  message.textContent=text;
+  message.className="message "+type;
+}
+
+function formatTime(seconds){
+  return String(Math.floor(seconds/60)).padStart(2,"0")+
+    ":"+String(seconds%60).padStart(2,"0");
+}
+
+function updateTimer(){
+  if(!blockedUntil){
+    blockingSection.classList.add("hidden");
+    return;
+  }
+  const seconds=Math.max(
+    0,
+    Math.ceil((blockedUntil-Date.now())/1000)
+  );
+  if(seconds===0){
+    blockedUntil=null;
+    blockingSection.classList.add("hidden");
+    return;
+  }
+  blockingSection.classList.remove("hidden");
+  timerElement.textContent=formatTime(seconds);
+}
+
+function setBlocking(value){
+  const timestamp=value?Date.parse(value):NaN;
+  blockedUntil=Number.isFinite(timestamp)?timestamp:null;
+  updateTimer();
+}
+
+async function apiRequest(functionName,body){
+  const session=getSession();
+  if(!session)throw new Error("Meld jullie opnieuw aan.");
+
+  const response=await fetch(
+    SUPABASE_URL+"/functions/v1/"+functionName,
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY
+      },
+      body:JSON.stringify({
+        token:session.token,
+        ...body
+      })
+    }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok||data.success===false){
+    throw new Error(data.melding||"Er is iets misgelopen.");
+  }
+  return data;
+}
+
+async function loadTeam(){
+
+  const data=await apiRequest("midnight-team",{});
+
+  teamName.textContent=data.teamnaam;
+
+  if(data.spelstatus==="gelockt"){
+    gameStatus.className="status locked";
+    gameStatus.textContent=
+      "🔒 BOXEN GELOCKT! Ga naar het duel-depot!";
+  }else{
+    gameStatus.className="status open";
+    gameStatus.textContent="🔓 Boxen zoeken is toegestaan.";
+  }
+
+  setBlocking(data.geblokkeerd_tot);
+
+  boxGrid.replaceChildren();
+
+  const boxes=data.boxen||[];
+  boxCount.textContent="Jullie bezitten "+boxes.length+" boxen.";
+
+  if(boxes.length===0){
+    boxGrid.textContent="Nog geen boxen verzameld.";
+  }
+
+  boxes.forEach(box=>{
+    const div=document.createElement("div");
+    div.className="box";
+    div.style.background=
+      colorCodes[String(box.kleur).toLowerCase()]||"#344054";
+    div.textContent="BOX "+box.nummer;
+    boxGrid.appendChild(div);
+  });
+
+  missionElement.replaceChildren();
+
+  if(!data.missie){
+    missionElement.textContent=
+      "Er is nog geen geheime missie toegewezen.";
+  }else{
+    const h=document.createElement("h3");
+    h.textContent=data.missie.naam;
+
+    const p=document.createElement("p");
+    p.textContent=data.missie.beschrijving;
+
+    const bonus=document.createElement("p");
+    bonus.textContent=
+      "Bonus bij behalen: "+data.missie.bonuspunten+" punten";
+
+    missionElement.append(h,p,bonus);
+
+    if(data.missie.doelteam){
+      const target=document.createElement("p");
+      target.textContent=
+        "Doelteam: "+data.missie.doelteam;
+      missionElement.appendChild(target);
+    }
+  }
+}
+
+async function loadTips(){
+  const data=await apiRequest(
+    "midnight-infopunt",
+    {actie:"tips"}
+  );
+
+  tipsElement.replaceChildren();
+
+  if(!data.tips||data.tips.length===0){
+    tipsElement.textContent="Nog geen tips verdiend.";
+    return;
+  }
+
+  data.tips.forEach(tip=>{
+    const div=document.createElement("div");
+    div.className="tip";
+
+    const title=document.createElement("strong");
+    title.textContent="Box "+tip.box_nummer;
+
+    const p=document.createElement("p");
+    p.textContent=tip.tip;
+
+    div.append(title,p);
+    tipsElement.appendChild(div);
+  });
+}
+
+async function refreshAll(){
+  showMessage("Gegevens laden...");
+  try{
+    await loadTeam();
+    await loadTips();
+    showMessage("");
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+}
+
+document.getElementById("infopuntButton")
+  .addEventListener("click",()=>{
+    window.location.href="infopunt.html";
+  });
+
+document.getElementById("refreshButton")
+  .addEventListener("click",refreshAll);
+
+document.getElementById("logoutButton")
+  .addEventListener("click",()=>{
+    localStorage.removeItem("midnight_token");
+    localStorage.removeItem("midnight_team");
+    localStorage.removeItem("midnight_expires");
+    window.location.href="index.html";
+  });
+
+setInterval(updateTimer,1000);
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){
+    refreshAll();
+  }
+});
+
+refreshAll();
+</script>
+</body>
+</html>
