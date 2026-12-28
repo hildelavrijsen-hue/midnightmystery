@@ -140,12 +140,49 @@ button:focus-visible {
   background: #344054;
 }
 
+/* GEWONE TIPS */
+
 .tip {
   background: #101827;
-  padding: 15px;
-  border-radius: 10px;
-  margin-top: 10px;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 12px;
   border-left: 4px solid #f5c76a;
+  line-height: 1.6;
+}
+
+.tip strong {
+  display: block;
+  color: #f5c76a;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.tip p {
+  margin: 8px 0 0;
+}
+
+/* GOUDEN TIPS */
+
+.tip.golden {
+  background: linear-gradient(145deg,#59431b,#302616);
+  border: 2px solid #f5c76a;
+  box-shadow: 0 0 18px #f5c76a22;
+}
+
+.tip.golden strong {
+  color: #ffe29a;
+}
+
+.golden-label {
+  display: inline-block;
+  background: #f5c76a;
+  color: #101827;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 12px;
 }
 
 .info {
@@ -464,460 +501,3 @@ async function apiRequest(functionName,body={}) {
 
   if (!session) {
     throw new Error("Meld jullie opnieuw aan.");
-  }
-
-  const response = await fetch(
-    SUPABASE_URL + "/functions/v1/" + functionName,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY
-      },
-
-      body: JSON.stringify({
-        token: session.token,
-        ...body
-      })
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok || data.success === false) {
-    throw new Error(
-      data.melding || "Er is iets misgelopen."
-    );
-  }
-
-  return data;
-}
-
-// SPELSTATUS TONEN
-
-function renderGameStatus(data) {
-
-  const status = data.spelstatus;
-  const reden = data.reden;
-
-  const statusKey = status + ":" + (reden || "");
-
-  gameStatus.replaceChildren();
-
-  // ALLE BOXEN GECLAIMD
-
-  if (
-    status === "gelockt" &&
-    reden === "alle_boxen"
-  ) {
-
-    gameStatus.className = "status finale";
-
-    const title = document.createElement("h2");
-    title.textContent =
-      "🎉 ALLE BOXEN ZIJN GECLAIMD!";
-
-    const text = document.createElement("p");
-    text.textContent =
-      "Er zijn geen boxen meer om te verzamelen.";
-
-    const instruction = document.createElement("p");
-
-    const strong = document.createElement("strong");
-    strong.textContent =
-      "⚔️ Ga zo snel mogelijk naar het DUEL-DEPOT voor het finalespel!";
-
-    instruction.appendChild(strong);
-
-    gameStatus.append(
-      title,
-      text,
-      instruction
-    );
-
-  }
-
-  // HANDMATIG GELOCKT
-
-  else if (status === "gelockt") {
-
-    gameStatus.className = "status locked";
-
-    const title = document.createElement("h2");
-    title.textContent =
-      "🔒 DE BOXEN ZIJN GELOCKT!";
-
-    const instruction = document.createElement("p");
-    instruction.textContent =
-      "Ga met jullie volledige team naar het duel-depot!";
-
-    gameStatus.append(title,instruction);
-
-  }
-
-  // SPEL OPEN
-
-  else if (status === "zoeken") {
-
-    gameStatus.className = "status open";
-
-    gameStatus.textContent =
-      "🔓 Boxen zoeken en claimen is toegestaan.";
-
-  }
-
-  // ONBEKENDE STATUS
-
-  else {
-
-    gameStatus.className = "status";
-
-    gameStatus.textContent =
-      "De spelstatus is momenteel niet beschikbaar.";
-
-  }
-
-  // Meldingen ook aankondigen bij een statuswijziging.
-
-  if (
-    lastStatusKey !== null &&
-    lastStatusKey !== statusKey
-  ) {
-
-    if (
-      status === "gelockt" &&
-      reden === "alle_boxen"
-    ) {
-
-      showMessage(
-        "Alle boxen zijn geclaimd! Ga naar het duel-depot!",
-        "error"
-      );
-
-    } else if (status === "gelockt") {
-
-      showMessage(
-        "De boxen zijn gelockt. Ga naar het duel-depot!",
-        "error"
-      );
-
-    } else if (status === "zoeken") {
-
-      showMessage(
-        "De zoekfase is gestart. Jullie mogen boxen claimen."
-      );
-
-    }
-
-  }
-
-  lastStatusKey = statusKey;
-}
-
-// TEAMGEGEVENS OPHALEN
-
-async function loadTeam() {
-
-  const data = await apiRequest(
-    "midnight-team",
-    {}
-  );
-
-  teamName.textContent = data.teamnaam;
-
-  renderGameStatus(data);
-
-  setBlocking(data.geblokkeerd_tot);
-
-  // BOXEN
-
-  boxGrid.replaceChildren();
-
-  const boxes = data.boxen || [];
-
-  boxCount.textContent =
-    "Jullie bezitten " + boxes.length + " boxen.";
-
-  if (boxes.length === 0) {
-
-    boxGrid.textContent =
-      "Nog geen boxen verzameld.";
-
-  }
-
-  boxes.forEach(box => {
-
-    const div = document.createElement("div");
-    div.className = "box";
-
-    div.style.background =
-      colorCodes[String(box.kleur).toLowerCase()] ||
-      "#344054";
-
-    div.textContent = "BOX " + box.nummer;
-
-    boxGrid.appendChild(div);
-
-  });
-
-  // GEHEIME MISSIE
-
-  missionElement.replaceChildren();
-
-  if (!data.missie) {
-
-    missionElement.textContent =
-      "Er is nog geen geheime missie toegewezen.";
-
-  } else {
-
-    const title = document.createElement("h3");
-    title.textContent = data.missie.naam;
-
-    const description = document.createElement("p");
-    description.textContent =
-      data.missie.beschrijving;
-
-    const bonus = document.createElement("p");
-    bonus.textContent =
-      "Bonus bij behalen: " +
-      Number(data.missie.bonuspunten)
-        .toLocaleString("nl-BE") +
-      " punten";
-
-    missionElement.append(
-      title,
-      description,
-      bonus
-    );
-
-    if (data.missie.doelteam) {
-
-      const target = document.createElement("p");
-
-      target.textContent =
-        "Doelteam: " + data.missie.doelteam;
-
-      missionElement.appendChild(target);
-
-    }
-
-  }
-
-}
-
-// VERDIENDE TIPS
-
-async function loadTips() {
-
-  const data = await apiRequest(
-    "midnight-infopunt",
-    { actie: "tips" }
-  );
-
-  tipsElement.replaceChildren();
-
-  if (!data.tips || data.tips.length === 0) {
-
-    tipsElement.textContent =
-      "Nog geen tips verdiend.";
-
-    return;
-  }
-
-  data.tips.forEach(tip => {
-
-    const div = document.createElement("div");
-    div.className = "tip";
-
-    const title = document.createElement("strong");
-    title.textContent =
-      "Box " + tip.box_nummer;
-
-    const text = document.createElement("p");
-    text.textContent = tip.tip;
-
-    div.append(title,text);
-
-    tipsElement.appendChild(div);
-
-  });
-
-}
-
-// ALLES VERNIEUWEN
-
-async function refreshAll(silent=false) {
-
-  if (loading || loggingOut) return;
-
-  loading = true;
-
-  if (!silent) {
-    showMessage("Gegevens laden...");
-  }
-
-  try {
-
-    await loadTeam();
-
-    if (loggingOut) return;
-
-    await loadTips();
-
-    if (loggingOut) return;
-
-    if (!silent && !gameStatus.classList.contains("locked")
-        && !gameStatus.classList.contains("finale")) {
-      showMessage("");
-    }
-
-  } catch (error) {
-
-    if (!loggingOut) {
-      showMessage(error.message,"error");
-    }
-
-  } finally {
-
-    loading = false;
-
-  }
-
-}
-
-// HANDMATIG VERNIEUWEN
-
-refreshButton.addEventListener(
-  "click",
-  () => refreshAll(false)
-);
-
-// VEILIG AFMELDEN
-
-logoutButton.addEventListener("click", async () => {
-
-  if (loggingOut) return;
-
-  const session = getSession();
-
-  if (!session) {
-
-    localStorage.removeItem("midnight_token");
-    localStorage.removeItem("midnight_team");
-    localStorage.removeItem("midnight_expires");
-
-    window.location.href = "index.html";
-    return;
-  }
-
-  loggingOut = true;
-  logoutButton.disabled = true;
-  refreshButton.disabled = true;
-
-  showMessage("Veilig afmelden...");
-
-  try {
-
-    // Eerst de huidige sessie in Supabase intrekken.
-
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/midnight-team",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          token: session.token,
-          actie: "afmelden"
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || data.success !== true) {
-      throw new Error(
-        data.melding ||
-        "Veilig afmelden is niet gelukt."
-      );
-    }
-
-    // Pas na bevestiging van Supabase
-    // de lokale sessie verwijderen.
-
-    localStorage.removeItem("midnight_token");
-    localStorage.removeItem("midnight_team");
-    localStorage.removeItem("midnight_expires");
-
-    window.location.href = "index.html";
-
-  } catch (error) {
-
-    // De sessie blijft lokaal bewaard,
-    // zodat het team opnieuw kan proberen.
-
-    showMessage(
-      "Afmelden mislukt: " + error.message +
-      " Probeer opnieuw.",
-      "error"
-    );
-
-    loggingOut = false;
-    logoutButton.disabled = false;
-    refreshButton.disabled = false;
-
-  }
-
-});
-
-// AFTELKLOK IEDERE SECONDE
-
-setInterval(updateTimer,1000);
-
-// AUTOMATISCH VERNIEUWEN OM DE 10 SECONDEN
-
-setInterval(() => {
-
-  if (
-    !loggingOut &&
-    document.visibilityState === "visible" &&
-    getSession()
-  ) {
-
-    refreshAll(true);
-
-  }
-
-},10000);
-
-// BIJ TERUGKEREN NAAR DE PAGINA
-
-document.addEventListener(
-  "visibilitychange",
-  () => {
-
-    if (
-      !loggingOut &&
-      document.visibilityState === "visible" &&
-      getSession()
-    ) {
-
-      refreshAll(true);
-
-    }
-
-  }
-);
-
-// STARTEN
-
-refreshAll(false);
-
-</script>
-
-</body>
-</html>
