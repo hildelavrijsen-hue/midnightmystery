@@ -71,13 +71,13 @@ footer{text-align:center;color:#8493ac;margin:30px}
 }
 .toast button:hover{background:#ffffff22}
 
-/* Compacte status */
+/* Spelstatus */
 .status.open{background:#173d30;color:#a6f0c2}
 .status.locked{background:#5a2c35;color:#ffd1d1}
 .status.finale{background:#48371a;border:2px solid #f5c76a}
 .status strong{display:block;margin-bottom:5px}
 
-/* Actuele gegevens */
+/* Automatische verversing */
 .live-indicator{color:#a6f0c2;font-size:13px}
 .live-indicator.offline{color:#ffb4b4}
 
@@ -115,55 +115,135 @@ body{padding:10px}
 
 <main id="dashboard" class="hidden">
 
+<!-- 1. SPELLEIDERSDASHBOARD -->
 <section class="card">
 <h2>1. 🎮 Spelleidersdashboard</h2>
-<div id="gameStatus" class="status">Spelstatus laden...</div>
-<p id="liveIndicator" class="live-indicator">● Automatische verversing actief</p>
+
+<div id="gameStatus" class="status">
+Spelstatus laden...
+</div>
+
+<p id="liveIndicator" class="live-indicator">
+● Automatische verversing actief
+</p>
+
 <div id="stats" class="grid"></div>
+
 <div class="actions">
-<button id="unlockButton" type="button">🔓 Boxen ontgrendelen</button>
-<button id="lockButton" class="secondary" type="button">🔒 Alle boxen locken</button>
-<button id="refreshButton" class="secondary" type="button">🔄 Vernieuwen</button>
+<button id="unlockButton" type="button">
+🔓 Boxen ontgrendelen
+</button>
+
+<button id="lockButton" class="secondary" type="button">
+🔒 Alle boxen locken
+</button>
+
+<button id="refreshButton" class="secondary" type="button">
+🔄 Vernieuwen
+</button>
 </div>
 </section>
 
+<!-- 2. GEHEIME MISSIES BEHEREN -->
 <section class="card">
 <h2>2. 🎯 Geheime missies beheren</h2>
-<p>Kies per team een missie. Iedere behaalde missie levert 25.000 punten op.</p>
+
+<p>
+Kies per team een missie.
+Iedere behaalde missie levert 25.000 punten op.
+</p>
+
 <div id="missionManager" class="grid"></div>
 </section>
 
+<!-- 3. BOXEN OVERDRAGEN -->
 <section class="card">
 <h2>3. ⚔️ Boxen overdragen na duel</h2>
+
 <div class="row">
 <label for="duelBox">Box</label>
 <select id="duelBox"></select>
+
 <label for="duelTeam">Nieuwe eigenaar</label>
 <select id="duelTeam"></select>
-<button id="transferButton" type="button">Box overdragen</button>
+
+<button id="transferButton" type="button">
+Box overdragen
+</button>
 </div>
 </section>
 
+<!-- 4. BOXOVERZICHT -->
 <section class="card">
 <h2>4. 📦 Overzicht van alle 20 boxen</h2>
-<p><small>Vrije boxen zijn grijs. Geclaimde boxen krijgen hun categoriekleur.</small></p>
+
+<p>
+<small>
+Vrije boxen zijn grijs.
+Geclaimde boxen krijgen hun categoriekleur.
+</small>
+</p>
+
 <div id="boxGrid" class="box-grid"></div>
 </section>
 
+<!-- 5. MISSIES BEOORDELEN -->
 <section class="card">
 <h2>5. ✅ Missies beoordelen</h2>
+
 <div id="missionReview"></div>
 </section>
 
+<!-- 6. PRIJSUITREIKING -->
 <section class="card">
-<h2>6. 🧩 Infopuntbeheer</h2>
-<p>Voeg meerkeuzepuzzels toe of pas bestaande puzzels aan.</p>
+<h2>6. 🏆 Prijsuitreiking</h2>
+
+<button id="awardsButton" type="button">
+🏆 Start prijsuitreiking
+</button>
+
+<div id="awardsResult" class="hidden"></div>
+</section>
+
+<!-- 7. SPELINSTELLINGEN EN RESET -->
+<section class="card">
+<h2>7. ⚙️ Spelinstellingen en reset</h2>
+
+<div class="notice">
+⚠️ Een reset wist alle resultaten van de huidige spelronde.
+</div>
+
+<button id="resetButton" class="danger" type="button">
+🔄 Spel volledig resetten
+</button>
+
+<p>
+<small>
+Teamcodes, boxwaarden, missies en puzzels blijven behouden.
+</small>
+</p>
+</section>
+
+<!-- 8. INFOPUNTBEHEER -->
+<section class="card">
+<h2>8. 🧩 Infopuntbeheer</h2>
+
+<p>
+Voeg meerkeuzepuzzels toe of pas bestaande puzzels aan.
+</p>
+
 <div class="actions">
-<button id="newPuzzleButton" type="button">➕ Nieuwe puzzel</button>
-<button id="refreshPuzzlesButton" class="secondary" type="button">🔄 Puzzels vernieuwen</button>
+<button id="newPuzzleButton" type="button">
+➕ Nieuwe puzzel
+</button>
+
+<button id="refreshPuzzlesButton" class="secondary" type="button">
+🔄 Puzzels vernieuwen
+</button>
 </div>
 
 <form id="puzzleForm" class="team-card hidden">
+
 <h3 id="puzzleFormTitle">Nieuwe puzzel</h3>
 
 <label for="puzzleQuestion">Puzzelvraag</label>
@@ -201,41 +281,42 @@ body{padding:10px}
 </div>
 
 <div class="actions">
-<button id="savePuzzleButton" type="submit">💾 Puzzel opslaan</button>
-<button id="cancelPuzzleButton" class="secondary" type="button">Annuleren</button>
+<button id="savePuzzleButton" type="submit">
+💾 Puzzel opslaan
+</button>
+
+<button id="cancelPuzzleButton" class="secondary" type="button">
+Annuleren
+</button>
 </div>
+
 </form>
 
 <h3>Beschikbare puzzels</h3>
+
 <div id="puzzleList"></div>
 </section>
 
 <section class="card">
-<h2>7. ⚙️ Spelinstellingen en reset</h2>
-<div class="notice">⚠️ Een reset wist alle resultaten van de huidige spelronde.</div>
-<button id="resetButton" class="danger" type="button">🔄 Spel volledig resetten</button>
-<p><small>Teamcodes, boxwaarden, missies en puzzels blijven behouden.</small></p>
-</section>
-
-<section class="card">
-<h2>8. 🏆 Prijsuitreiking</h2>
-<button id="awardsButton" type="button">🏆 Start prijsuitreiking</button>
-<div id="awardsResult" class="hidden"></div>
-</section>
-
-<section class="card">
-<button id="logoutButton" class="secondary" type="button">Afmelden</button>
+<button id="logoutButton" class="secondary" type="button">
+Afmelden
+</button>
 </section>
 
 </main>
 
-<!-- Zwevende melding -->
+<!-- ZWEVENDE MELDING -->
 <div id="toast" class="toast hidden" role="status" aria-live="polite">
-  <span id="toastText"></span>
-  <button id="toastClose" type="button" aria-label="Melding sluiten">×</button>
+<span id="toastText"></span>
+<button id="toastClose" type="button" aria-label="Melding sluiten">
+×
+</button>
 </div>
 
-<footer>MIDNIGHT MYSTERY | SPELLEIDER</footer>
+<footer>
+MIDNIGHT MYSTERY | SPELLEIDER
+</footer>
+
 </div>
 
 <script>
@@ -274,6 +355,7 @@ const colors={
 
 function showMessage(text,type="info"){
   const toast=el("toast");
+
   el("toastText").textContent=text;
   toast.className="toast "+type;
 
@@ -306,7 +388,9 @@ function points(value){
 
 function checkSession(){
   if(!accessToken||Date.now()>=expiresAt){
-    throw new Error("Je spelleiderssessie is verlopen. Meld opnieuw aan.");
+    throw new Error(
+      "Je spelleiderssessie is verlopen. Meld opnieuw aan."
+    );
   }
 }
 
@@ -514,8 +598,6 @@ el("lockButton").addEventListener("click",()=>{
 function renderMissions(){
   const wrap=el("missionManager");
 
-  // Niet opnieuw opbouwen terwijl iemand
-  // een keuzelijst of invoerveld gebruikt.
   if(wrap.contains(document.activeElement))return;
 
   wrap.replaceChildren();
@@ -990,8 +1072,8 @@ async function refreshLive(){
     gameStatusValue=statusData.status;
     gameReason=statusData.reden;
 
-    // Alleen live spelgegevens vernieuwen.
-    // Formulieren blijven onaangeroerd.
+    // Alleen actuele spelgegevens bijwerken.
+    // Formulieren blijven behouden.
 
     renderStats();
     renderGameStatus();
@@ -1007,8 +1089,6 @@ async function refreshLive(){
       new Date().toLocaleTimeString("nl-BE");
 
     el("liveIndicator").classList.remove("offline");
-
-    // Meld alleen een relevante statuswijziging.
 
     if(oldStatus!==gameStatusValue||
        oldReason!==gameReason){
