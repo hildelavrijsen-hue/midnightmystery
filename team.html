@@ -74,6 +74,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
   margin-top:10px;
   border-left:4px solid #f5c76a;
 }
+.info{
+  background:#101827;
+  padding:18px;
+  border-radius:12px;
+  border-left:4px solid #f5c76a;
+  line-height:1.6;
+}
 .hidden{display:none!important}
 .message{text-align:center;margin:15px 0;line-height:1.6}
 .error{color:#ff9292}
@@ -135,9 +142,20 @@ footer{text-align:center;color:#8493ac;margin:30px 0}
 </section>
 
 <section class="card">
-  <button id="infopuntButton">
-    🧩 Ga naar het infopunt
-  </button>
+  <div class="info">
+    <strong>💡 Wil je extra tips verdienen?</strong>
+    <p>
+      Ga met je volledige team naar het infopunt
+      en scan daar de QR-code.
+    </p>
+    <p>
+      Iedere nieuwe puzzel blokkeert het claimen
+      van boxen gedurende vijf minuten.
+    </p>
+  </div>
+</section>
+
+<section class="card">
   <button id="refreshButton" class="secondary">
     🔄 Gegevens vernieuwen
   </button>
@@ -356,11 +374,6 @@ async function refreshAll(){
     showMessage(error.message,"error");
   }
 }
-
-document.getElementById("infopuntButton")
-  .addEventListener("click",()=>{
-    window.location.href="infopunt.html";
-  });
 
 document.getElementById("refreshButton")
   .addEventListener("click",refreshAll);
