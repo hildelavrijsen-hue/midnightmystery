@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Midnight Mystery | Wachtwoord herstellen</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(145deg,#080d19,#17243a);
+  color: white;
+  font-family: Arial,sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+}
+
+.moon {
+  font-size: 60px;
+}
+
+h1 {
+  color: #f5c76a;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #b9c4d6;
+}
+
+.card {
+  background: #1b2940;
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid #36455d;
+  margin-top: 30px;
+}
+
+h2 {
+  color: #f5c76a;
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin: 20px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #526078;
+  background: #101827;
+  color: white;
+  font-size: 16px;
+}
+
+input:focus {
+  outline: 2px solid #f5c76a;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 8px;
+  background: #f5c76a;
+  color: #101827;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.success {
+  color: #8fe0a8;
+}
+
+.error {
+  color: #ff9292;
+}
+
+.hidden {
+  display: none;
+}
+
+a {
+  color: #f5c76a;
+}
+
+footer {
+  color: #8493ac;
+  margin-top: 30px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="moon">🌙</div>
+
+  <h1>MIDNIGHT MYSTERY</h1>
+
+  <p class="subtitle">
+    Beveiligd wachtwoordherstel
+  </p>
+
+  <div class="card">
+
+    <h2>🔐 Nieuw wachtwoord</h2>
+
+    <p id="intro">
+      Je herstellink wordt gecontroleerd...
+    </p>
+
+    <form id="resetForm" class="hidden">
+
+      <label for="password">
+        Nieuw wachtwoord
+      </label>
+
+      <input
+        type="password"
+        id="password"
+        minlength="12"
+        autocomplete="new-password"
+        required
+      >
+
+      <label for="confirmPassword">
+        Bevestig je nieuwe wachtwoord
+      </label>
+
+      <input
+        type="password"
+        id="confirmPassword"
+        minlength="12"
+        autocomplete="new-password"
+        required
+      >
+
+      <button type="submit" id="resetButton">
+        Wachtwoord wijzigen
+      </button>
+
+    </form>
+
+    <div
+      id="message"
+      class="message"
+      role="status"
+      aria-live="polite">
+    </div>
+
+    <div id="successSection" class="hidden">
+
+      <h2>✅ Gelukt!</h2>
+
+      <p>
+        Je wachtwoord is gewijzigd.
+      </p>
+
+      <p>
+        Je kunt nu opnieuw aanmelden
+        op het spelleidersdashboard.
+      </p>
+
+      <a href="dashboard.html">
+        Ga naar het spelleidersdashboard
+      </a>
+
+    </div>
+
+  </div>
+
+  <footer>
+    MIDNIGHT MYSTERY | SPELLEIDER
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+// SUPABASE-INSTELLINGEN
+
+const SUPABASE_URL =
+  "https://eledlbsztgcehlxglhcc.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+
+const form =
+  document.getElementById("resetForm");
+
+const button =
+  document.getElementById("resetButton");
+
+const message =
+  document.getElementById("message");
+
+const intro =
+  document.getElementById("intro");
+
+const successSection =
+  document.getElementById("successSection");
+
+let recoveryToken = null;
+
+function showMessage(text, type = "") {
+  message.textContent = text;
+  message.className = "message";
+
+  if (type) {
+    message.classList.add(type);
+  }
+}
+
+// HERSTELLINK CONTROLEREN
+
+function initialize() {
+
+  const params = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
+  const token = params.get("access_token");
+  const type = params.get("type");
+  const error = params.get("error_description");
+
+  // Verwijder de tokens uit de adresbalk.
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname
+  );
+
+  if (error) {
+    intro.textContent = "";
+    showMessage(
+      "De herstellink is ongeldig of verlopen. " +
+      "Vraag een nieuwe herstelmail aan.",
+      "error"
+    );
+    return;
+  }
+
+  if (
+    type !== "recovery" ||
+    !token
+  ) {
+    intro.textContent = "";
+    showMessage(
+      "Geen geldige herstellink gevonden. " +
+      "Open deze pagina via de herstelmail van Supabase.",
+      "error"
+    );
+    return;
+  }
+
+  recoveryToken = token;
+
+  intro.textContent =
+    "Kies hieronder een nieuw wachtwoord.";
+
+  form.classList.remove("hidden");
+}
+
+// WACHTWOORD WIJZIGEN
+
+form.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const password =
+    document.getElementById("password").value;
+
+  const confirmation =
+    document.getElementById("confirmPassword").value;
+
+  if (password.length < 12) {
+    showMessage(
+      "Gebruik minstens 12 tekens.",
+      "error"
+    );
+    return;
+  }
+
+  if (password !== confirmation) {
+    showMessage(
+      "De wachtwoorden komen niet overeen.",
+      "error"
+    );
+    return;
+  }
+
+  if (!recoveryToken) {
+    showMessage(
+      "De herstellink is niet meer beschikbaar.",
+      "error"
+    );
+    return;
+  }
+
+  button.disabled = true;
+  showMessage("Wachtwoord wijzigen...");
+
+  try {
+
+    const response = await fetch(
+      SUPABASE_URL + "/auth/v1/user",
+      {
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + recoveryToken
+        },
+
+        body: JSON.stringify({
+          password: password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.msg ||
+        data.message ||
+        "Wachtwoord wijzigen mislukt."
+      );
+    }
+
+    recoveryToken = null;
+
+    document.getElementById("password").value = "";
+    document.getElementById("confirmPassword").value = "";
+
+    form.classList.add("hidden");
+    intro.classList.add("hidden");
+    successSection.classList.remove("hidden");
+
+    showMessage(
+      "Je nieuwe wachtwoord is opgeslagen!",
+      "success"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      error.message ||
+      "Er is iets misgelopen.",
+      "error"
+    );
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+});
+
+initialize();
+
+</script>
+
+</body>
+</html>
