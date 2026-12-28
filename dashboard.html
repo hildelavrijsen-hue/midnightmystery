@@ -1013,7 +1013,7 @@ el("awardsButton").addEventListener("click",async()=>{
   button.disabled=true;
 
   try{
-    const data=await rpc("mm_prijsuitreiking");
+   const data=await rpc("mm_prijsuitreiking");
 
     if(data.success!==true){
       throw new Error("Prijsuitreiking ophalen mislukt.");
@@ -1109,11 +1109,20 @@ el("awardsButton").addEventListener("click",async()=>{
       wrap.appendChild(div);
     });
 
+      // Maak de prijsuitreiking zichtbaar voor alle teams.
+    const vrijgave=await rpc("mm_start_prijsuitreiking");
+
+    if(vrijgave.success!==true){
+      throw new Error(
+        vrijgave.melding||
+        "De prijsuitreiking kon niet worden vrijgegeven."
+      );
+    }
+
     showMessage(
-      "🏆 De prijsuitreiking is klaar!",
+      "🏆 De prijsuitreiking is gestart en vrijgegeven voor alle teams!",
       "success"
     );
-
   }catch(error){
     showMessage(error.message,"error");
   }finally{
