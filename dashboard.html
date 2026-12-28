@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Midnight Mystery | Spelleider</title>
+<title>Midnight Mystery | Spelleidersdashboard</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:18px}
@@ -32,9 +33,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .owner{display:inline-block;background:white;color:#101827;border-radius:6px;padding:5px;margin-top:7px;font-weight:bold}
 .status,.notice{padding:16px;border-radius:10px;background:#101827;margin:12px 0}
 .notice{background:#4b2630}
-.message{padding:14px;border-radius:9px;margin:15px 0;line-height:1.5}
-.success{background:#173d30;color:#a6f0c2}
-.error{background:#4b2630;color:#ffd1d1}
 .hidden{display:none!important}
 .puzzle-card{background:#101827;border:1px solid #46566e;border-radius:11px;padding:16px;margin:12px 0}
 .puzzle-card p{overflow-wrap:anywhere}
@@ -42,6 +40,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .checkbox{display:flex;align-items:center;gap:10px;margin:14px 0}
 .checkbox input{width:20px;height:20px}
 footer{text-align:center;color:#8493ac;margin:30px}
+
+/* Zwevende meldingen */
+.toast{
+  position:fixed;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(92%,460px);
+  padding:15px 45px 15px 18px;
+  border-radius:12px;
+  box-shadow:0 8px 30px #0008;
+  z-index:9999;
+  font-weight:bold;
+  line-height:1.5;
+  text-align:center;
+}
+.toast.success{background:#176448;color:white;border:2px solid #71d9a8}
+.toast.error{background:#842d3b;color:white;border:2px solid #ff9eaa}
+.toast.info{background:#28466d;color:white;border:2px solid #8bb9ed}
+.toast button{
+  position:absolute;
+  right:7px;
+  top:5px;
+  background:transparent;
+  color:white;
+  padding:5px 10px;
+  font-size:22px;
+  margin:0;
+}
+.toast button:hover{background:#ffffff22}
+
+/* Compacte status */
+.status.open{background:#173d30;color:#a6f0c2}
+.status.locked{background:#5a2c35;color:#ffd1d1}
+.status.finale{background:#48371a;border:2px solid #f5c76a}
+.status strong{display:block;margin-bottom:5px}
+
+/* Actuele gegevens */
+.live-indicator{color:#a6f0c2;font-size:13px}
+.live-indicator.offline{color:#ffb4b4}
+
 @media(max-width:480px){
 body{padding:10px}
 .card{padding:15px}
@@ -49,9 +88,11 @@ body{padding:10px}
 .box{font-size:12px;padding:9px 2px}
 .box strong{font-size:14px}
 .owner{font-size:11px}
+.toast{top:8px}
 }
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -77,6 +118,7 @@ body{padding:10px}
 <section class="card">
 <h2>1. 🎮 Spelleidersdashboard</h2>
 <div id="gameStatus" class="status">Spelstatus laden...</div>
+<p id="liveIndicator" class="live-indicator">● Automatische verversing actief</p>
 <div id="stats" class="grid"></div>
 <div class="actions">
 <button id="unlockButton" type="button">🔓 Boxen ontgrendelen</button>
@@ -187,18 +229,24 @@ body{padding:10px}
 
 </main>
 
-<div id="message" class="message hidden" role="status" aria-live="polite"></div>
+<!-- Zwevende melding -->
+<div id="toast" class="toast hidden" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button id="toastClose" type="button" aria-label="Melding sluiten">×</button>
+</div>
+
 <footer>MIDNIGHT MYSTERY | SPELLEIDER</footer>
 </div>
 
 <script>
 "use strict";
 
-// VUL JE EIGEN SUPABASE-GEGEVENS IN
+// SUPABASE-INSTELLINGEN
 const SUPABASE_URL = "https://eledlbsztgcehlxglhcc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
 
 const el=id=>document.getElementById(id);
+
 let accessToken=null;
 let expiresAt=0;
 let teams=[];
@@ -207,6 +255,12 @@ let boxes=[];
 let puzzles=[];
 let editingPuzzleId=null;
 let gameStatusValue="gelockt";
+let gameReason=null;
+
+let toastTimer=null;
+let liveBusy=false;
+let liveTimer=null;
+let actionBusy=false;
 
 const colors={
   geel:"#d6a52b",
@@ -216,16 +270,28 @@ const colors={
   paars:"#8662ad"
 };
 
-function showMessage(text,type=""){
-  const m=el("message");
-  m.textContent=text;
-  m.className="message "+type;
+// MELDINGEN
+
+function showMessage(text,type="info"){
+  const toast=el("toast");
+  el("toastText").textContent=text;
+  toast.className="toast "+type;
+
+  if(toastTimer)clearTimeout(toastTimer);
+
+  toastTimer=setTimeout(()=>{
+    toast.classList.add("hidden");
+  },5000);
 }
 
 function clearMessage(){
-  el("message").className="message hidden";
-  el("message").textContent="";
+  if(toastTimer)clearTimeout(toastTimer);
+  el("toast").classList.add("hidden");
 }
+
+el("toastClose").addEventListener("click",clearMessage);
+
+// HULPFUNCTIES
 
 function option(value,text){
   const o=document.createElement("option");
@@ -263,7 +329,9 @@ async function rpc(name,body={}){
   const data=await response.json();
 
   if(!response.ok){
-    throw new Error(data.message||data.msg||"Supabase-aanvraag mislukt.");
+    throw new Error(
+      data.message||data.msg||"Supabase-aanvraag mislukt."
+    );
   }
 
   return data;
@@ -273,6 +341,7 @@ async function rpc(name,body={}){
 
 el("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
+
   const button=el("loginButton");
   button.disabled=true;
   clearMessage();
@@ -309,7 +378,10 @@ el("loginForm").addEventListener("submit",async event=>{
     el("loginSection").classList.add("hidden");
     el("dashboard").classList.remove("hidden");
 
+    startLiveUpdates();
+
     showMessage("Welkom, spelleider!","success");
+
   }catch(error){
     accessToken=null;
     expiresAt=0;
@@ -322,12 +394,17 @@ el("loginForm").addEventListener("submit",async event=>{
 // DASHBOARDGEGEVENS
 
 async function loadData(){
-  const [overview,boxOverview]=await Promise.all([
+  const [overview,boxOverview,statusData]=await Promise.all([
     rpc("mm_spelleider_overzicht"),
-    rpc("mm_spelleider_boxoverzicht")
+    rpc("mm_spelleider_boxoverzicht"),
+    rpc("mm_spelleider_spelstatus")
   ]);
 
-  if(overview.success!==true||boxOverview.success!==true){
+  if(
+    overview.success!==true||
+    boxOverview.success!==true||
+    statusData.success!==true
+  ){
     throw new Error("Dashboardgegevens ophalen mislukt.");
   }
 
@@ -335,15 +412,47 @@ async function loadData(){
   missies=overview.missies||[];
   boxes=boxOverview.boxen||[];
 
+  gameStatusValue=statusData.status;
+  gameReason=statusData.reden;
+
   renderDashboard();
 }
 
 function renderDashboard(){
   renderStats();
+  renderGameStatus();
   renderMissions();
   renderBoxes();
   renderReview();
   renderDuel();
+}
+
+// SPELSTATUS
+
+function renderGameStatus(){
+  const status=el("gameStatus");
+
+  if(gameStatusValue==="zoeken"){
+    status.className="status open";
+    status.textContent="🔓 Spelstatus: ZOEKEN";
+  }else if(gameReason==="alle_boxen"){
+    status.className="status finale";
+    status.innerHTML=
+      "<strong>🎉 ALLE BOXEN ZIJN GECLAIMD!</strong>"+
+      "De zoekfase is afgelopen. Het finalespel kan beginnen.";
+  }else{
+    status.className="status locked";
+    status.textContent="🔒 Spelstatus: GELOCKT";
+  }
+
+  const allClaimed=boxes.length===20&&
+    boxes.every(b=>b.eigenaar!==null);
+
+  el("unlockButton").disabled=
+    gameStatusValue==="zoeken"||allClaimed;
+
+  el("lockButton").disabled=
+    gameStatusValue==="gelockt";
 }
 
 function renderStats(){
@@ -353,15 +462,18 @@ function renderStats(){
   teams.forEach(t=>{
     const div=document.createElement("div");
     div.className="team-card";
+
     const count=boxes.filter(b=>b.eigenaar===t.id).length;
+
     div.textContent=t.naam+": "+count+" boxen";
     wrap.appendChild(div);
   });
 
   const free=document.createElement("div");
   free.className="team-card";
-  free.textContent="Vrije boxen: "+
-    boxes.filter(b=>b.eigenaar===null).length;
+  free.textContent=
+    "Vrije boxen: "+boxes.filter(b=>b.eigenaar===null).length;
+
   wrap.appendChild(free);
 }
 
@@ -370,24 +482,42 @@ async function changeStatus(status){
     const data=await rpc("mm_beheer_spelstatus",{
       p_nieuwe_status:status
     });
-    gameStatusValue=data.status;
-    el("gameStatus").textContent=
+
+    if(data.success!==true){
+      throw new Error("Spelstatus aanpassen mislukt.");
+    }
+
+    await refreshLive();
+
+    showMessage(
       status==="zoeken"
-      ?"🔓 Spelstatus: ZOEKEN"
-      :"🔒 Spelstatus: GELOCKT";
-    showMessage("Spelstatus aangepast.","success");
+      ?"🔓 De boxen zijn ontgrendeld!"
+      :"🔒 De boxen zijn vergrendeld!",
+      "success"
+    );
+
   }catch(error){
     showMessage(error.message,"error");
   }
 }
 
-el("unlockButton").addEventListener("click",()=>changeStatus("zoeken"));
-el("lockButton").addEventListener("click",()=>changeStatus("gelockt"));
+el("unlockButton").addEventListener("click",()=>{
+  changeStatus("zoeken");
+});
 
-// MISSIES
+el("lockButton").addEventListener("click",()=>{
+  changeStatus("gelockt");
+});
+
+// MISSIES BEHEREN
 
 function renderMissions(){
   const wrap=el("missionManager");
+
+  // Niet opnieuw opbouwen terwijl iemand
+  // een keuzelijst of invoerveld gebruikt.
+  if(wrap.contains(document.activeElement))return;
+
   wrap.replaceChildren();
 
   teams.forEach(t=>{
@@ -408,6 +538,7 @@ function renderMissions(){
         m.id,m.naam+" ("+points(m.bonuspunten)+" punten)"
       ));
     });
+
     select.value=t.missie_id??"";
 
     const targetLabel=document.createElement("label");
@@ -419,6 +550,7 @@ function renderMissions(){
     teams.filter(x=>x.id!==t.id).forEach(x=>{
       target.appendChild(option(x.id,x.naam));
     });
+
     target.value=t.doelteam_id??"";
 
     const save=document.createElement("button");
@@ -427,6 +559,7 @@ function renderMissions(){
 
     save.addEventListener("click",async()=>{
       save.disabled=true;
+
       try{
         await rpc("mm_beheer_missie",{
           p_team_id:t.id,
@@ -434,8 +567,14 @@ function renderMissions(){
           p_doelteam_id:target.value?Number(target.value):null,
           p_behaald:false
         });
+
         await loadData();
-        showMessage("Missie voor "+t.naam+" opgeslagen!","success");
+
+        showMessage(
+          "Missie voor "+t.naam+" opgeslagen!",
+          "success"
+        );
+
       }catch(error){
         showMessage(error.message,"error");
       }finally{
@@ -448,7 +587,7 @@ function renderMissions(){
   });
 }
 
-// BOXEN
+// BOXOVERZICHT
 
 function renderBoxes(){
   const wrap=el("boxGrid");
@@ -480,9 +619,15 @@ function renderBoxes(){
   });
 }
 
+// DUELS
+
 function renderDuel(){
   const boxSelect=el("duelBox");
   const teamSelect=el("duelTeam");
+
+  const previousBox=boxSelect.value;
+  const previousTeam=teamSelect.value;
+
   boxSelect.replaceChildren();
   teamSelect.replaceChildren();
 
@@ -494,13 +639,25 @@ function renderDuel(){
     ));
   });
 
-  teams.forEach(t=>teamSelect.appendChild(option(t.id,t.naam)));
+  teams.forEach(t=>{
+    teamSelect.appendChild(option(t.id,t.naam));
+  });
+
+  if([...boxSelect.options].some(o=>o.value===previousBox)){
+    boxSelect.value=previousBox;
+  }
+
+  if([...teamSelect.options].some(o=>o.value===previousTeam)){
+    teamSelect.value=previousTeam;
+  }
+
   el("transferButton").disabled=claimed.length===0;
 }
 
 el("transferButton").addEventListener("click",async()=>{
   const box=Number(el("duelBox").value);
   const team=Number(el("duelTeam").value);
+
   if(!box||!team)return;
 
   if(!confirm("Deze box overdragen naar het gekozen team?"))return;
@@ -510,8 +667,11 @@ el("transferButton").addEventListener("click",async()=>{
       p_box_nummer:box,
       p_nieuw_team:team
     });
+
     await loadData();
-    showMessage("Box succesvol overgedragen!","success");
+
+    showMessage("⚔️ Box succesvol overgedragen!","success");
+
   }catch(error){
     showMessage(error.message,"error");
   }
@@ -539,6 +699,7 @@ function renderReview(){
 
     check.addEventListener("change",async()=>{
       check.disabled=true;
+
       try{
         await rpc("mm_beheer_missie",{
           p_team_id:t.id,
@@ -546,8 +707,11 @@ function renderReview(){
           p_doelteam_id:t.doelteam_id,
           p_behaald:check.checked
         });
+
         await loadData();
-        showMessage("Missiebeoordeling opgeslagen.","success");
+
+        showMessage("✅ Missiebeoordeling opgeslagen.","success");
+
       }catch(error){
         showMessage(error.message,"error");
         await loadData();
@@ -592,10 +756,11 @@ function renderPuzzles(){
     const question=document.createElement("p");
     question.textContent=p.vraag;
 
-    const type=document.createElement("p");
-    const complete=["optie_a","optie_b","optie_c","optie_d","juiste_optie"]
-      .every(key=>p[key]!==null&&String(p[key]).trim()!=="");
+    const complete=[
+      "optie_a","optie_b","optie_c","optie_d","juiste_optie"
+    ].every(key=>p[key]!==null&&String(p[key]).trim()!=="");
 
+    const type=document.createElement("p");
     type.textContent=complete
       ?"Meerkeuzepuzzel"
       :"Onvolledige testpuzzel";
@@ -628,7 +793,10 @@ function fillBoxOptions(){
 
 function openPuzzleForm(){
   el("puzzleForm").classList.remove("hidden");
-  el("puzzleForm").scrollIntoView({behavior:"smooth",block:"start"});
+  el("puzzleForm").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
 function newPuzzle(){
@@ -697,7 +865,8 @@ el("puzzleForm").addEventListener("submit",async event=>{
     editingPuzzleId=null;
     el("puzzleForm").classList.add("hidden");
 
-    showMessage("Puzzel succesvol opgeslagen!","success");
+    showMessage("🧩 Puzzel succesvol opgeslagen!","success");
+
   }catch(error){
     showMessage("Puzzel opslaan mislukt: "+error.message,"error");
   }finally{
@@ -770,27 +939,134 @@ el("resetButton").addEventListener("click",async()=>{
     el("awardsResult").classList.add("hidden");
     el("awardsResult").replaceChildren();
 
-    showMessage("Midnight Mystery is volledig gereset!","success");
+    showMessage("🔄 Midnight Mystery is volledig gereset!","success");
+
   }catch(error){
     showMessage(error.message,"error");
   }
 });
 
-// VERNIEUWEN
+// HANDMATIG VERNIEUWEN
 
 el("refreshButton").addEventListener("click",async()=>{
   try{
     await loadData();
     await loadPuzzles();
-    showMessage("Gegevens vernieuwd.","success");
+    showMessage("🔄 Gegevens vernieuwd.","success");
   }catch(error){
     showMessage(error.message,"error");
+  }
+});
+
+// AUTOMATISCH VERNIEUWEN
+
+async function refreshLive(){
+  if(liveBusy||actionBusy||!accessToken)return;
+
+  liveBusy=true;
+
+  try{
+    const [overview,boxOverview,statusData]=await Promise.all([
+      rpc("mm_spelleider_overzicht"),
+      rpc("mm_spelleider_boxoverzicht"),
+      rpc("mm_spelleider_spelstatus")
+    ]);
+
+    if(
+      overview.success!==true||
+      boxOverview.success!==true||
+      statusData.success!==true
+    ){
+      throw new Error("Automatisch vernieuwen mislukt.");
+    }
+
+    const oldStatus=gameStatusValue;
+    const oldReason=gameReason;
+
+    teams=overview.teams||[];
+    missies=overview.missies||[];
+    boxes=boxOverview.boxen||[];
+
+    gameStatusValue=statusData.status;
+    gameReason=statusData.reden;
+
+    // Alleen live spelgegevens vernieuwen.
+    // Formulieren blijven onaangeroerd.
+
+    renderStats();
+    renderGameStatus();
+    renderBoxes();
+
+    if(!el("duelBox").matches(":focus")&&
+       !el("duelTeam").matches(":focus")){
+      renderDuel();
+    }
+
+    el("liveIndicator").textContent=
+      "● Automatisch bijgewerkt om "+
+      new Date().toLocaleTimeString("nl-BE");
+
+    el("liveIndicator").classList.remove("offline");
+
+    // Meld alleen een relevante statuswijziging.
+
+    if(oldStatus!==gameStatusValue||
+       oldReason!==gameReason){
+
+      if(gameReason==="alle_boxen"){
+        showMessage(
+          "🎉 Alle 20 boxen zijn geclaimd! Finale gestart.",
+          "success"
+        );
+      }else if(gameStatusValue==="gelockt"){
+        showMessage("🔒 De boxen zijn gelockt.","info");
+      }else{
+        showMessage("🔓 De zoekfase is geopend.","success");
+      }
+    }
+
+  }catch(error){
+
+    el("liveIndicator").textContent=
+      "● Automatische verversing tijdelijk niet beschikbaar";
+
+    el("liveIndicator").classList.add("offline");
+
+    console.error("Live verversen:",error.message);
+
+  }finally{
+    liveBusy=false;
+  }
+}
+
+function startLiveUpdates(){
+  stopLiveUpdates();
+
+  liveTimer=setInterval(()=>{
+    if(document.visibilityState==="visible"){
+      refreshLive();
+    }
+  },5000);
+}
+
+function stopLiveUpdates(){
+  if(liveTimer){
+    clearInterval(liveTimer);
+    liveTimer=null;
+  }
+}
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&accessToken){
+    refreshLive();
   }
 });
 
 // AFMELDEN
 
 el("logoutButton").addEventListener("click",async()=>{
+  stopLiveUpdates();
+
   const token=accessToken;
 
   accessToken=null;
@@ -817,7 +1093,7 @@ el("logoutButton").addEventListener("click",async()=>{
     }
   }
 
-  showMessage("Je bent afgemeld.");
+  showMessage("Je bent afgemeld.","info");
 });
 
 fillBoxOptions();
