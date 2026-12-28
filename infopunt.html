@@ -30,9 +30,7 @@ header{
 .moon{font-size:55px}
 
 h1,h2{color:#f5c76a}
-
 h1{letter-spacing:2px}
-
 .subtitle{color:#b9c4d6}
 
 .card{
@@ -91,6 +89,7 @@ button:focus-visible{
   font-size:20px;
   line-height:1.6;
   margin:25px 0;
+  white-space:pre-line;
 }
 
 .answer{
@@ -347,7 +346,7 @@ let blockedUntil = null;
 let requestBusy = false;
 let initialized = false;
 
-// TEAMSESSIE UIT LOCALSTORAGE
+// TEAMSESSIE
 
 function getSession(){
 
@@ -375,7 +374,7 @@ function getSession(){
 
 function getToken(){
 
-  const session = getSession();
+  const session=getSession();
 
   return session ? session.token : null;
 }
@@ -503,4 +502,353 @@ async function loadBlocking(){
 function showPuzzle(data){
 
   currentSessionId=data.sessie_id;
-  
+  selectedAnswer=null;
+
+  questionElement.textContent=data.vraag;
+
+  answersElement.replaceChildren();
+
+  ["A","B","C","D"].forEach(letter=>{
+
+    const button=document.createElement("button");
+
+    button.type="button";
+    button.className="answer";
+
+    button.textContent=
+      letter+". "+data.opties[letter];
+
+    button.addEventListener("click",()=>{
+
+      selectedAnswer=letter;
+
+      answersElement
+        .querySelectorAll(".answer")
+        .forEach(b=>{
+          b.classList.remove("selected");
+        });
+
+      button.classList.add("selected");
+      submitButton.disabled=false;
+    });
+
+    answersElement.appendChild(button);
+  });
+
+  submitButton.disabled=true;
+  puzzleSection.classList.remove("hidden");
+}
+
+// ACTIEVE PUZZEL OPHALEN
+
+async function loadActivePuzzle(){
+
+  const data=await apiRequest("actief");
+
+  if(data.actieve_puzzel===true){
+
+    showPuzzle(data);
+
+    return true;
+  }
+
+  currentSessionId=null;
+  selectedAnswer=null;
+
+  puzzleSection.classList.add("hidden");
+
+  return false;
+}
+
+// PUZZEL STARTEN
+
+startButton.addEventListener("click",async()=>{
+
+  if(requestBusy)return;
+
+  requestBusy=true;
+  startButton.disabled=true;
+
+  showMessage("Een nieuwe puzzel wordt gezocht...");
+
+  try{
+
+    const data=await apiRequest("start");
+
+    setBlockedUntil(data.geblokkeerd_tot);
+    showPuzzle(data);
+
+    showMessage(
+      "Puzzel gestart! Kies het juiste antwoord."
+    );
+
+  }catch(error){
+
+    showMessage(error.message,"error");
+
+    try{
+      await loadBlocking();
+    }catch{
+      // Oorspronkelijke melding behouden.
+    }
+
+  }finally{
+
+    requestBusy=false;
+    startButton.disabled=false;
+  }
+});
+
+// ANTWOORD CONTROLEREN
+
+submitButton.addEventListener("click",async()=>{
+
+  if(
+    requestBusy||
+    currentSessionId===null||
+    !selectedAnswer
+  ){
+    return;
+  }
+
+  requestBusy=true;
+  startButton.disabled=true;
+  submitButton.disabled=true;
+
+  showMessage("Antwoord controleren...");
+
+  try{
+
+    const data=await apiRequest(
+      "antwoord",
+      {
+        sessie_id:currentSessionId,
+        antwoord:selectedAnswer
+      }
+    );
+
+    currentSessionId=null;
+    selectedAnswer=null;
+
+    puzzleSection.classList.add("hidden");
+
+    if(data.correct===true){
+
+      if(data.tip_verdiend===false){
+
+        showMessage(
+          "✅ Goed gedaan! Jullie hebben alle "+
+          "beschikbare tips al verzameld.",
+          "success"
+        );
+
+      }else{
+
+        showMessage(
+          data.gouden_tip===true
+            ? "💎 GOUDEN TIP VERDIEND! Bekijk jullie tips!"
+            : "✅ Goed gedaan! Jullie hebben een tip verdiend!",
+          "success"
+        );
+
+      }
+
+      await loadTips();
+
+    }else{
+
+      showMessage(
+        "❌ Helaas, dit antwoord is niet juist. "+
+        "Jullie mogen een nieuwe puzzel starten.",
+        "error"
+      );
+    }
+
+  }catch(error){
+
+    showMessage(error.message,"error");
+    submitButton.disabled=false;
+
+  }finally{
+
+    requestBusy=false;
+    startButton.disabled=false;
+  }
+});
+
+// TIPS OPHALEN
+
+async function loadTips(){
+
+  refreshTipsButton.disabled=true;
+
+  try{
+
+    const data=await apiRequest("tips");
+
+    tipsContainer.replaceChildren();
+
+    if(!data.tips||data.tips.length===0){
+
+      tipsContainer.textContent=
+        "Jullie hebben nog geen tips verdiend.";
+
+      return;
+    }
+
+    data.tips.forEach(tip=>{
+
+      const div=document.createElement("div");
+      div.className=
+        tip.gouden_tip===true
+          ? "tip golden"
+          : "tip";
+
+      if(tip.gouden_tip===true){
+
+        const badge=document.createElement("div");
+        badge.className="golden-label";
+        badge.textContent="💎 GOUDEN TIP";
+
+        div.appendChild(badge);
+      }
+
+      const title=document.createElement("strong");
+      title.textContent=
+        tip.titel||"Geheime tip";
+
+      const text=document.createElement("p");
+      text.textContent=tip.tip;
+
+      div.append(title,text);
+      tipsContainer.appendChild(div);
+    });
+
+  }catch(error){
+
+    tipsContainer.textContent=
+      "Tips ophalen mislukt: "+error.message;
+
+  }finally{
+
+    refreshTipsButton.disabled=false;
+  }
+}
+
+refreshTipsButton.addEventListener(
+  "click",
+  loadTips
+);
+
+// TERUG NAAR TEAMLOGIN
+
+backButton.addEventListener("click",()=>{
+
+  window.location.href="index.html";
+
+});
+
+// TIMER
+
+setInterval(updateTimer,1000);
+
+// BIJ TERUGKEREN BLOKKERING CONTROLEREN
+
+document.addEventListener(
+  "visibilitychange",
+  async()=>{
+
+    if(
+      document.visibilityState==="visible"&&
+      getToken()&&
+      initialized&&
+      !requestBusy
+    ){
+      try{
+
+        await loadBlocking();
+
+        if(currentSessionId===null){
+
+          const restored=await loadActivePuzzle();
+
+          if(restored){
+            showMessage(
+              "🧩 Jullie openstaande puzzel is teruggevonden.",
+              "success"
+            );
+          }
+        }
+
+      }catch(error){
+        showMessage(error.message,"error");
+      }
+    }
+  }
+);
+
+// STARTCONTROLE
+
+async function initialize(){
+
+  startButton.disabled=true;
+
+  const session=getSession();
+
+  if(!session){
+
+    teamInfo.textContent="Geen team aangemeld.";
+
+    tipsContainer.textContent=
+      "Meld jullie eerst aan via de teamlogin.";
+
+    showMessage(
+      "Meld jullie eerst aan via de teamlogin.",
+      "error"
+    );
+
+    return;
+  }
+
+  teamInfo.textContent=
+    "Aangemeld als Team "+session.team;
+
+  showMessage("Spelgegevens worden geladen...");
+
+  try{
+
+    await loadBlocking();
+
+    const restored=await loadActivePuzzle();
+
+    initialized=true;
+    startButton.disabled=false;
+
+    if(restored){
+
+      showMessage(
+        "🧩 Welkom terug! Jullie kunnen verdergaan "+
+        "met de openstaande puzzel.",
+        "success"
+      );
+
+    }else{
+
+      showMessage("");
+    }
+
+    await loadTips();
+
+  }catch(error){
+
+    showMessage(error.message,"error");
+    startButton.disabled=true;
+  }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
