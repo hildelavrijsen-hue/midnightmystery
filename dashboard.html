@@ -81,6 +81,46 @@ footer{text-align:center;color:#8493ac;margin:30px}
 .live-indicator{color:#a6f0c2;font-size:13px}
 .live-indicator.offline{color:#ffb4b4}
 
+/* Prijsuitreiking */
+.award-boxes{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:10px;
+  margin:15px 0;
+}
+.award-box{
+  background:#1b2940;
+  border:1px solid #46566e;
+  border-radius:10px;
+  padding:12px;
+  text-align:center;
+}
+.award-box strong{
+  display:block;
+  color:#f5c76a;
+  margin-bottom:7px;
+}
+.award-box span{
+  display:block;
+  font-size:19px;
+  font-weight:bold;
+}
+.award-totals{
+  background:#1b2940;
+  border-radius:10px;
+  padding:15px;
+  margin-top:15px;
+  line-height:1.9;
+}
+.award-final{
+  border-top:1px solid #65748b;
+  margin-top:10px;
+  padding-top:10px;
+  font-size:21px;
+  color:#f5c76a;
+  font-weight:bold;
+}
+
 @media(max-width:480px){
 body{padding:10px}
 .card{padding:15px}
@@ -89,6 +129,7 @@ body{padding:10px}
 .box strong{font-size:14px}
 .owner{font-size:11px}
 .toast{top:8px}
+.award-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -324,7 +365,7 @@ MIDNIGHT MYSTERY | SPELLEIDER
 
 // SUPABASE-INSTELLINGEN
 const SUPABASE_URL = "https://eledlbsztgcehlxglhcc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+const SUPABASE_KEY = "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
 
 const el=id=>document.getElementById(id);
 
@@ -965,9 +1006,12 @@ el("refreshPuzzlesButton").addEventListener("click",async()=>{
   }
 });
 
-// PRIJSUITREIKING
+// PRIJSUITREIKING MET BOXWAARDEN
 
 el("awardsButton").addEventListener("click",async()=>{
+  const button=el("awardsButton");
+  button.disabled=true;
+
   try{
     const data=await rpc("mm_prijsuitreiking");
 
@@ -979,25 +1023,101 @@ el("awardsButton").addEventListener("click",async()=>{
     wrap.classList.remove("hidden");
     wrap.replaceChildren();
 
-    (data.klassement||[]).forEach(r=>{
+    const klassement=data.klassement||[];
+
+    if(klassement.length===0){
+      wrap.textContent="Er zijn nog geen resultaten.";
+      return;
+    }
+
+    klassement.forEach(r=>{
       const div=document.createElement("div");
       div.className="result";
 
+      // PLAATS EN TEAMSCORE
+
       const title=document.createElement("h3");
-      title.textContent=r.plaats+". "+r.teamnaam+
-        " — "+points(r.eindscore)+" punten";
+      title.textContent=
+        "🏆 "+r.plaats+". "+r.teamnaam;
 
-      const detail=document.createElement("p");
-      detail.textContent=
-        "Boxpunten: "+points(r.boxpunten)+
-        " | Missiebonus: "+points(r.missiebonus);
+      const boxesTitle=document.createElement("h4");
+      boxesTitle.textContent="📦 Verzamelde boxen";
 
-      div.append(title,detail);
+      const boxesWrap=document.createElement("div");
+      boxesWrap.className="award-boxes";
+
+      const teamBoxes=Array.isArray(r.boxen)?r.boxen:[];
+
+      if(teamBoxes.length===0){
+
+        const empty=document.createElement("p");
+        empty.textContent="Geen boxen verzameld.";
+        boxesWrap.appendChild(empty);
+
+      }else{
+
+        teamBoxes.forEach(b=>{
+          const box=document.createElement("div");
+          box.className="award-box";
+
+          const number=document.createElement("strong");
+          number.textContent="BOX "+b.nummer;
+
+          const value=document.createElement("span");
+          value.textContent=points(b.waarde)+" punten";
+
+          box.append(number,value);
+          boxesWrap.appendChild(box);
+        });
+
+      }
+
+      // PUNTENTOTALEN
+
+      const totals=document.createElement("div");
+      totals.className="award-totals";
+
+      const boxTotal=document.createElement("div");
+      boxTotal.textContent=
+        "📦 Totaal boxpunten: "+
+        points(r.boxpunten);
+
+      const missionTotal=document.createElement("div");
+      missionTotal.textContent=
+        "🎯 Geheime missie: "+
+        points(r.missiebonus);
+
+      const finalTotal=document.createElement("div");
+      finalTotal.className="award-final";
+      finalTotal.textContent=
+        "⭐ Eindscore: "+
+        points(r.eindscore)+" punten";
+
+      totals.append(
+        boxTotal,
+        missionTotal,
+        finalTotal
+      );
+
+      div.append(
+        title,
+        boxesTitle,
+        boxesWrap,
+        totals
+      );
+
       wrap.appendChild(div);
     });
 
+    showMessage(
+      "🏆 De prijsuitreiking is klaar!",
+      "success"
+    );
+
   }catch(error){
     showMessage(error.message,"error");
+  }finally{
+    button.disabled=false;
   }
 });
 
