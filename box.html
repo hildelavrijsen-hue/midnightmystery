@@ -2,9 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Midnight Mystery | Box claimen</title>
 
 <style>
@@ -128,6 +126,28 @@ button:focus-visible {
   margin-bottom: 12px;
 }
 
+.finale {
+  background: #48371a;
+  border: 2px solid #f5c76a;
+  padding: 25px 18px;
+  border-radius: 14px;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.finale h2 {
+  font-size: 27px;
+  margin-top: 0;
+}
+
+.finale p {
+  font-size: 18px;
+}
+
+.finale strong {
+  color: #f5c76a;
+}
+
 .hidden {
   display: none !important;
 }
@@ -149,6 +169,10 @@ footer {
 
   .box-number {
     font-size: 60px;
+  }
+
+  .finale h2 {
+    font-size: 23px;
   }
 }
 </style>
@@ -195,18 +219,43 @@ footer {
       📦 Claim deze box
     </button>
 
+    <!-- HANDMATIG GELOCKT -->
+
     <div
       id="lockedMessage"
       class="locked hidden">
 
       <strong>🔒 BOXEN GELOCKT!</strong>
 
-      De boxen zijn momenteel vergrendeld.
+      <p>
+        De boxen zijn momenteel vergrendeld.
+      </p>
 
       <p>
         Ga met jullie volledige team
-        naar het
-        <strong>DUEL-DEPOT!</strong>
+        naar het <strong>DUEL-DEPOT!</strong>
+      </p>
+
+    </div>
+
+    <!-- ALLE BOXEN GECLAIMD -->
+
+    <div
+      id="finaleMessage"
+      class="finale hidden">
+
+      <h2>🎉 ALLE BOXEN ZIJN GECLAIMD!</h2>
+
+      <p>
+        Er zijn geen boxen meer
+        om te verzamelen.
+      </p>
+
+      <p>
+        <strong>
+          ⚔️ Ga zo snel mogelijk naar het
+          DUEL-DEPOT voor het finalespel!
+        </strong>
       </p>
 
     </div>
@@ -242,7 +291,7 @@ const SUPABASE_URL =
   "https://eledlbsztgcehlxglhcc.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
 
 // ELEMENTEN
 
@@ -258,11 +307,21 @@ const claimButton =
 const lockedMessage =
   document.getElementById("lockedMessage");
 
+const finaleMessage =
+  document.getElementById("finaleMessage");
+
 const messageElement =
   document.getElementById("message");
 
 const backButton =
   document.getElementById("backButton");
+
+// SPELGEGEVENS
+
+let checkingStatus = false;
+let claiming = false;
+let boxClaimed = false;
+let currentStatus = null;
 
 // BOXNUMMER UIT DE QR-CODE HALEN
 
@@ -301,10 +360,7 @@ function getSession() {
     return null;
   }
 
-  return {
-    token,
-    team
-  };
+  return { token, team };
 }
 
 // MELDING TONEN
@@ -312,30 +368,154 @@ function getSession() {
 function showMessage(text,type="") {
 
   messageElement.textContent = text;
-
-  messageElement.className =
-    "message " + type;
-
+  messageElement.className = "message " + type;
   messageElement.classList.remove("hidden");
 }
 
-// BOXEN GELOCKT
+// STATUS TONEN
 
-function showLocked() {
+function renderStatus(status,reden) {
+
+  currentStatus = status;
+
+  lockedMessage.classList.add("hidden");
+  finaleMessage.classList.add("hidden");
+
+  // ALLE BOXEN GECLAIMD
+
+  if (
+    status === "gelockt" &&
+    reden === "alle_boxen"
+  ) {
+
+    claimButton.disabled = true;
+    finaleMessage.classList.remove("hidden");
+
+    return;
+  }
+
+  // HANDMATIG GELOCKT
+
+  if (status === "gelockt") {
+
+    claimButton.disabled = true;
+    lockedMessage.classList.remove("hidden");
+
+    return;
+  }
+
+  // SPEL OPEN
+
+  if (status === "zoeken") {
+
+    claimButton.disabled =
+      claiming || boxClaimed;
+
+    return;
+  }
+
+  // ONBEKENDE STATUS
 
   claimButton.disabled = true;
 
-  lockedMessage.classList.remove("hidden");
+}
 
-  showMessage(
-    "De boxen zijn gelockt. Ga naar het duel-depot!",
-    "error"
-  );
+// SPELSTATUS OPHALEN
+
+async function checkGameStatus() {
+
+  if (
+    checkingStatus ||
+    claiming ||
+    boxNumber === null
+  ) {
+    return;
+  }
+
+  const session = getSession();
+
+  if (!session) {
+
+    claimButton.disabled = true;
+
+    teamInfo.textContent =
+      "Geen team aangemeld.";
+
+    showMessage(
+      "Meld jullie eerst aan via de teamlogin.",
+      "error"
+    );
+
+    return;
+  }
+
+  checkingStatus = true;
+
+  try {
+
+    const response = await fetch(
+      SUPABASE_URL +
+      "/functions/v1/midnight-team",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+
+        body: JSON.stringify({
+          token: session.token
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.success !== true) {
+      throw new Error(
+        data.melding ||
+        "De spelstatus kon niet worden opgehaald."
+      );
+    }
+
+    teamInfo.textContent =
+      data.teamnaam || "Team " + session.team;
+
+    renderStatus(
+      data.spelstatus,
+      data.reden
+    );
+
+  } catch(error) {
+
+    claimButton.disabled = true;
+
+    showMessage(
+      error.message ||
+      "De spelstatus kon niet worden gecontroleerd.",
+      "error"
+    );
+
+  } finally {
+
+    checkingStatus = false;
+
+  }
+
 }
 
 // BOX CLAIMEN
 
 claimButton.addEventListener("click",async()=>{
+
+  if (
+    claiming ||
+    boxClaimed ||
+    currentStatus !== "zoeken"
+  ) {
+    return;
+  }
 
   const session = getSession();
 
@@ -351,10 +531,9 @@ claimButton.addEventListener("click",async()=>{
     return;
   }
 
-  if (boxNumber === null) {
-    return;
-  }
+  if (boxNumber === null) return;
 
+  claiming = true;
   claimButton.disabled = true;
 
   claimButton.textContent =
@@ -393,6 +572,8 @@ claimButton.addEventListener("click",async()=>{
 
     if (data.success === true) {
 
+      boxClaimed = true;
+
       showMessage(
         "🎉 GELUKT! Box " +
         boxNumber +
@@ -407,12 +588,9 @@ claimButton.addEventListener("click",async()=>{
 
       if (data.alle_boxen_geclaimd === true) {
 
-        lockedMessage.classList.remove("hidden");
-
-        showMessage(
-          "Alle 20 boxen zijn geclaimd! " +
-          "Ga naar het duel-depot.",
-          "success"
+        renderStatus(
+          "gelockt",
+          "alle_boxen"
         );
       }
 
@@ -427,16 +605,11 @@ claimButton.addEventListener("click",async()=>{
       melding.toLowerCase().includes("gelockt")
     ) {
 
-      showLocked();
+      renderStatus("gelockt",null);
 
     } else {
 
       showMessage(melding,"error");
-
-      // De claim kan later opnieuw geprobeerd worden,
-      // bijvoorbeeld na een tijdelijke blokkering.
-
-      claimButton.disabled = false;
 
     }
 
@@ -448,17 +621,19 @@ claimButton.addEventListener("click",async()=>{
       "error"
     );
 
-    claimButton.disabled = false;
-
   } finally {
 
-    if (
-      claimButton.textContent !==
-      "✅ Box geclaimd"
-    ) {
+    claiming = false;
+
+    if (!boxClaimed) {
 
       claimButton.textContent =
         "📦 Claim deze box";
+
+      // Na een mislukte claim de actuele status
+      // opnieuw controleren.
+
+      checkGameStatus();
 
     }
 
@@ -473,6 +648,37 @@ backButton.addEventListener("click",()=>{
   window.location.href = "index.html";
 
 });
+
+// AUTOMATISCHE CONTROLE OM DE 5 SECONDEN
+
+setInterval(()=>{
+
+  if (
+    document.visibilityState === "visible"
+  ) {
+
+    checkGameStatus();
+
+  }
+
+},5000);
+
+// BIJ TERUGKEREN NAAR DE PAGINA
+
+document.addEventListener(
+  "visibilitychange",
+  ()=>{
+
+    if (
+      document.visibilityState === "visible"
+    ) {
+
+      checkGameStatus();
+
+    }
+
+  }
+);
 
 // PAGINA INITIALISEREN
 
@@ -514,7 +720,7 @@ function initialize() {
   teamInfo.textContent =
     "Aangemeld als Team " + session.team;
 
-  claimButton.disabled = false;
+  checkGameStatus();
 
 }
 
