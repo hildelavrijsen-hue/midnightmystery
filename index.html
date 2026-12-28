@@ -89,6 +89,11 @@ button:disabled{
   cursor:wait;
 }
 
+.secondary{
+  background:#36455d;
+  color:white;
+}
+
 .message{
   margin-top:20px;
   line-height:1.5;
@@ -96,6 +101,8 @@ button:disabled{
 
 .error{color:#ff9292}
 .success{color:#8fe0a8}
+
+.hidden{display:none!important}
 
 .footer{
   margin-top:35px;
@@ -157,6 +164,13 @@ button:disabled{
 
     </form>
 
+    <button
+      type="button"
+      id="newLoginButton"
+      class="secondary">
+      🔄 Opnieuw aanmelden met een teamcode
+    </button>
+
     <div
       id="message"
       class="message"
@@ -181,7 +195,7 @@ const SUPABASE_URL =
   "https://eledlbsztgcehlxglhcc.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
+  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
 
 // ELEMENTEN
 
@@ -191,8 +205,20 @@ const loginForm =
 const loginButton =
   document.getElementById("loginButton");
 
+const newLoginButton =
+  document.getElementById("newLoginButton");
+
 const message =
   document.getElementById("message");
+
+const teamcodeInput =
+  document.getElementById("teamcode");
+
+// STATUS
+
+let checkingSession=false;
+let loggingIn=false;
+let cancelAutomaticLogin=false;
 
 // SESSIE BEWAREN
 
@@ -216,8 +242,6 @@ function saveSession(data){
     String(expiresAt)
   );
 
-  // Oude sessieopslag opruimen
-
   sessionStorage.removeItem("midnight_token");
   sessionStorage.removeItem("midnight_team");
 }
@@ -232,7 +256,7 @@ function clearSession(){
   sessionStorage.removeItem("midnight_team");
 }
 
-// BESTAANDE SESSIE CONTROLEREN
+// BESTAANDE SESSIE LOKAAL CONTROLEREN
 
 function getSession(){
 
@@ -271,15 +295,121 @@ function showMessage(text,type=""){
   }
 }
 
-// AANMELDEN
+// SESSIE OP SERVER CONTROLEREN
+
+async function validateExistingSession(session){
+
+  const response=await fetch(
+    SUPABASE_URL+"/functions/v1/midnight-team",
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY
+      },
+      body:JSON.stringify({
+        token:session.token,
+        actie:"overzicht"
+      })
+    }
+  );
+
+  const data=await response.json();
+
+  if(
+    !response.ok||
+    data.success!==true
+  ){
+    return false;
+  }
+
+  return true;
+}
+
+// BIJ OPENEN BESTAANDE SESSIE CONTROLEREN
+
+async function initialize(){
+
+  const existingSession=getSession();
+
+  if(!existingSession){
+    return;
+  }
+
+  checkingSession=true;
+
+  showMessage(
+    "Bestaande teamsessie controleren..."
+  );
+
+  try{
+
+    const valid=await validateExistingSession(
+      existingSession
+    );
+
+    if(cancelAutomaticLogin){
+      return;
+    }
+
+    if(valid){
+
+      window.location.replace("team.html");
+
+    }else{
+
+      clearSession();
+
+      showMessage(
+        "De vorige teamsessie is beëindigd. "+
+        "Jullie kunnen opnieuw aanmelden.",
+        "success"
+      );
+    }
+
+  }catch(error){
+
+    if(!cancelAutomaticLogin){
+
+      showMessage(
+        "De teamsessie kon niet worden gecontroleerd. "+
+        "Probeer opnieuw aan te melden.",
+        "error"
+      );
+    }
+
+  }finally{
+
+    checkingSession=false;
+  }
+}
+
+// HANDMATIG OPNIEUW AANMELDEN
+
+newLoginButton.addEventListener("click",()=>{
+
+  cancelAutomaticLogin=true;
+
+  clearSession();
+
+  teamcodeInput.value="";
+
+  showMessage(
+    "Voer jullie teamcode in om opnieuw aan te melden."
+  );
+
+  teamcodeInput.focus();
+});
+
+// AANMELDEN MET TEAMCODE
 
 loginForm.addEventListener("submit",async(event)=>{
 
   event.preventDefault();
 
-  const teamcode=document
-    .getElementById("teamcode")
-    .value
+  if(loggingIn)return;
+
+  const teamcode=teamcodeInput.value
     .trim()
     .toUpperCase();
 
@@ -292,6 +422,9 @@ loginForm.addEventListener("submit",async(event)=>{
 
     return;
   }
+
+  loggingIn=true;
+  cancelAutomaticLogin=true;
 
   loginButton.disabled=true;
   loginButton.textContent="Aanmelden...";
@@ -328,14 +461,12 @@ loginForm.addEventListener("submit",async(event)=>{
 
     saveSession(data);
 
-    document.getElementById("teamcode").value="";
+    teamcodeInput.value="";
 
     showMessage(
       "Aanmelding geslaagd! Teamomgeving openen...",
       "success"
     );
-
-    // Automatisch naar de persoonlijke teampagina
 
     window.location.replace("team.html");
 
@@ -348,20 +479,13 @@ loginForm.addEventListener("submit",async(event)=>{
 
   }finally{
 
+    loggingIn=false;
     loginButton.disabled=false;
     loginButton.textContent="Betreed het mysterie";
   }
 });
 
-// BIJ OPENEN BESTAANDE SESSIE CONTROLEREN
-
-const existingSession=getSession();
-
-if(existingSession){
-
-  window.location.replace("team.html");
-
-}
+initialize();
 
 </script>
 
