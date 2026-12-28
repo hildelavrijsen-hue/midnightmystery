@@ -2,386 +2,228 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Midnight Mystery | Spelleidersdashboard</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight Mystery | Spelleider</title>
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  background:#0b1220;
-  color:white;
-  font-family:Arial,sans-serif;
-  padding:20px;
-}
-
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial,sans-serif;padding:18px}
 .container{max-width:1100px;margin:auto}
-
-header{text-align:center;margin-bottom:30px}
-
-h1{color:#f5c76a;letter-spacing:2px}
-h2,h3{color:#f5c76a}
-
-.subtitle{color:#b9c4d6}
-
-.card{
-  background:#1b2940;
-  padding:24px;
-  border-radius:16px;
-  border:1px solid #36455d;
-  margin-bottom:22px;
-}
-
-button{
-  background:#f5c76a;
-  color:#101827;
-  border:0;
-  border-radius:8px;
-  padding:13px 17px;
-  cursor:pointer;
-  font-weight:bold;
-  margin:5px;
-}
-
-button.secondary{
-  background:#36455d;
-  color:white;
-}
-
-button.danger{
-  background:#e87979;
-  color:#101827;
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-button:focus-visible,
-input:focus-visible,
-select:focus-visible{
-  outline:3px solid #f5c76a;
-  outline-offset:2px;
-}
-
-input,select{
-  background:#101827;
-  color:white;
-  border:1px solid #526078;
-  border-radius:8px;
-  padding:12px;
-  max-width:100%;
-  font:inherit;
-}
-
-input[type="email"],
-input[type="password"]{
-  width:100%;
-}
-
-label{
-  display:block;
-  margin:14px 0 7px;
-}
-
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:15px;
-}
-
-.team-card{
-  background:#101827;
-  padding:18px;
-  border-radius:12px;
-  border:1px solid #36455d;
-}
-
-.box-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-}
-
-.box{
-  background:#344054;
-  border-radius:10px;
-  padding:12px 5px;
-  text-align:center;
-  min-height:90px;
-}
-
-.box strong{
-  display:block;
-  font-size:19px;
-}
-
-.owner{
-  display:inline-block;
-  background:white;
-  color:#101827;
-  padding:5px 8px;
-  border-radius:6px;
-  font-weight:bold;
-  margin-top:7px;
-}
-
-.row{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:10px;
-  margin:12px 0;
-}
-
+header{text-align:center;margin:20px 0 30px}
+h1,h2,h3{color:#f5c76a}
+h1{letter-spacing:2px}
+.subtitle,small{color:#bdc9da}
+.card{background:#1b2940;border:1px solid #36455d;border-radius:16px;padding:23px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.team-card,.result{background:#101827;border:1px solid #36455d;border-radius:11px;padding:16px;margin:10px 0}
+label{display:block;margin:13px 0 6px}
+input,select,textarea{background:#101827;color:white;border:1px solid #65748b;border-radius:8px;padding:12px;font:inherit;max-width:100%}
+input:not([type=checkbox]),textarea{width:100%}
+textarea{min-height:85px;resize:vertical}
+button{background:#f5c76a;color:#101827;border:0;border-radius:8px;padding:13px 17px;font:inherit;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#42516a;color:white}
+button.danger{background:#f28c8c;color:#101827}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f5c76a;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
 .row label{margin:0}
-
-.status{
-  padding:16px;
-  border-radius:10px;
-  background:#101827;
-  margin:15px 0;
-}
-
+.box-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.box{background:#344054;border-radius:9px;padding:12px 4px;text-align:center;min-height:85px;overflow-wrap:anywhere}
+.box strong{display:block;font-size:18px}
+.owner{display:inline-block;background:white;color:#101827;border-radius:6px;padding:5px;margin-top:7px;font-weight:bold}
+.status,.notice{padding:16px;border-radius:10px;background:#101827;margin:12px 0}
+.notice{background:#4b2630}
+.message{padding:14px;border-radius:9px;margin:15px 0;line-height:1.5}
+.success{background:#173d30;color:#a6f0c2}
+.error{background:#4b2630;color:#ffd1d1}
 .hidden{display:none!important}
-
-.message{
-  padding:14px;
-  border-radius:10px;
-  margin:15px 0;
-  line-height:1.5;
-}
-
-.success{
-  background:#173d30;
-  color:#a6f0c2;
-}
-
-.error{
-  background:#4b2630;
-  color:#ffd1d1;
-}
-
-.result{
-  background:#101827;
-  padding:15px;
-  border-radius:10px;
-  margin-top:12px;
-}
-
-.notice{
-  background:#4b2630;
-  padding:15px;
-  border-radius:10px;
-}
-
-small{color:#b9c4d6}
-
-footer{
-  text-align:center;
-  color:#8493ac;
-  margin:30px 0;
-}
-
+.puzzle-card{background:#101827;border:1px solid #46566e;border-radius:11px;padding:16px;margin:12px 0}
+.puzzle-card p{overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.checkbox{display:flex;align-items:center;gap:10px;margin:14px 0}
+.checkbox input{width:20px;height:20px}
+footer{text-align:center;color:#8493ac;margin:30px}
 @media(max-width:480px){
-  body{padding:10px}
-  .card{padding:15px}
-  .box-grid{gap:5px}
-  .box{font-size:12px;padding:8px 2px}
-  .owner{font-size:11px}
+body{padding:10px}
+.card{padding:15px}
+.box-grid{gap:5px}
+.box{font-size:12px;padding:9px 2px}
+.box strong{font-size:14px}
+.owner{font-size:11px}
 }
 </style>
 </head>
-
 <body>
-
 <div class="container">
 
 <header>
-  <div style="font-size:55px">🌙</div>
-  <h1>MIDNIGHT MYSTERY</h1>
-  <p class="subtitle">Spelleidersdashboard</p>
+<div style="font-size:55px">🌙</div>
+<h1>MIDNIGHT MYSTERY</h1>
+<p class="subtitle">Spelleidersdashboard</p>
 </header>
 
 <section id="loginSection" class="card">
-
-  <h2>🔐 Spelleider aanmelden</h2>
-
-  <form id="loginForm">
-
-    <label for="email">E-mailadres</label>
-    <input type="email" id="email"
-           autocomplete="username" required>
-
-    <label for="password">Wachtwoord</label>
-    <input type="password" id="password"
-           autocomplete="current-password" required>
-
-    <button type="submit" id="loginButton">
-      Aanmelden
-    </button>
-
-  </form>
-
+<h2>🔐 Spelleider aanmelden</h2>
+<form id="loginForm">
+<label for="email">E-mailadres</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Wachtwoord</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button id="loginButton" type="submit">Aanmelden</button>
+</form>
 </section>
 
-<section id="dashboard" class="hidden">
+<main id="dashboard" class="hidden">
 
-  <section class="card">
-    <h2>1. 🎮 Spelleidersdashboard</h2>
-
-    <div id="gameStatus" class="status">
-      Spelstatus laden...
-    </div>
-
-    <div id="stats" class="grid"></div>
-
-    <div class="row">
-      <button id="unlockButton">
-        🔓 Boxen ontgrendelen
-      </button>
-
-      <button id="lockButton" class="secondary">
-        🔒 Alle boxen locken
-      </button>
-
-      <button id="refreshButton" class="secondary">
-        🔄 Vernieuwen
-      </button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>2. 🎯 Geheime missies beheren</h2>
-
-    <p>
-      Kies per team een geheime missie.
-      Iedere behaalde missie levert 25.000 punten op.
-    </p>
-
-    <div id="missionManager" class="grid"></div>
-  </section>
-
-  <section class="card">
-    <h2>3. ⚔️ Boxen overdragen na duel</h2>
-
-    <div class="row">
-      <label for="duelBox">Box</label>
-      <select id="duelBox"></select>
-
-      <label for="duelTeam">Nieuwe eigenaar</label>
-      <select id="duelTeam"></select>
-
-      <button id="transferButton">
-        Box overdragen
-      </button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>4. 📦 Overzicht van alle 20 boxen</h2>
-
-    <p>
-      <small>
-        Grijs = vrij. Geclaimde boxen krijgen hun
-        categoriekleur.
-      </small>
-    </p>
-
-    <div id="boxGrid" class="box-grid"></div>
-  </section>
-
-  <section class="card">
-    <h2>5. ✅ Missies beoordelen</h2>
-
-    <div id="missionReview"></div>
-  </section>
-
-  <section class="card">
-    <h2>6. ⚙️ Spelinstellingen</h2>
-
-    <p>
-      Hiermee kun je Midnight Mystery voorbereiden
-      op een nieuwe spelronde.
-    </p>
-
-    <div class="notice">
-      ⚠️ Een volledige reset wist alle resultaten
-      van de huidige spelronde.
-    </div>
-
-    <button id="resetButton" class="danger">
-      🔄 Spel volledig resetten
-    </button>
-
-    <p>
-      <small>
-        Teamcodes, boxwaarden, missies en raadsels
-        blijven behouden.
-      </small>
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>7. 🏆 Prijsuitreiking</h2>
-
-    <button id="awardsButton">
-      🏆 Start prijsuitreiking
-    </button>
-
-    <div id="awardsResult" class="hidden"></div>
-  </section>
-
-  <section class="card">
-    <button id="logoutButton" class="secondary">
-      Afmelden
-    </button>
-  </section>
-
+<section class="card">
+<h2>1. 🎮 Spelleidersdashboard</h2>
+<div id="gameStatus" class="status">Spelstatus laden...</div>
+<div id="stats" class="grid"></div>
+<div class="actions">
+<button id="unlockButton" type="button">🔓 Boxen ontgrendelen</button>
+<button id="lockButton" class="secondary" type="button">🔒 Alle boxen locken</button>
+<button id="refreshButton" class="secondary" type="button">🔄 Vernieuwen</button>
+</div>
 </section>
 
-<div id="message"
-     class="message hidden"
-     role="status"
-     aria-live="polite"></div>
+<section class="card">
+<h2>2. 🎯 Geheime missies beheren</h2>
+<p>Kies per team een missie. Iedere behaalde missie levert 25.000 punten op.</p>
+<div id="missionManager" class="grid"></div>
+</section>
 
-<footer>
-  MIDNIGHT MYSTERY | SPELLEIDER
-</footer>
+<section class="card">
+<h2>3. ⚔️ Boxen overdragen na duel</h2>
+<div class="row">
+<label for="duelBox">Box</label>
+<select id="duelBox"></select>
+<label for="duelTeam">Nieuwe eigenaar</label>
+<select id="duelTeam"></select>
+<button id="transferButton" type="button">Box overdragen</button>
+</div>
+</section>
 
+<section class="card">
+<h2>4. 📦 Overzicht van alle 20 boxen</h2>
+<p><small>Vrije boxen zijn grijs. Geclaimde boxen krijgen hun categoriekleur.</small></p>
+<div id="boxGrid" class="box-grid"></div>
+</section>
+
+<section class="card">
+<h2>5. ✅ Missies beoordelen</h2>
+<div id="missionReview"></div>
+</section>
+
+<section class="card">
+<h2>6. 🧩 Infopuntbeheer</h2>
+<p>Voeg meerkeuzepuzzels toe of pas bestaande puzzels aan.</p>
+<div class="actions">
+<button id="newPuzzleButton" type="button">➕ Nieuwe puzzel</button>
+<button id="refreshPuzzlesButton" class="secondary" type="button">🔄 Puzzels vernieuwen</button>
+</div>
+
+<form id="puzzleForm" class="team-card hidden">
+<h3 id="puzzleFormTitle">Nieuwe puzzel</h3>
+
+<label for="puzzleQuestion">Puzzelvraag</label>
+<textarea id="puzzleQuestion" required maxlength="3000"></textarea>
+
+<label for="optionA">Antwoord A</label>
+<input id="optionA" required maxlength="500">
+
+<label for="optionB">Antwoord B</label>
+<input id="optionB" required maxlength="500">
+
+<label for="optionC">Antwoord C</label>
+<input id="optionC" required maxlength="500">
+
+<label for="optionD">Antwoord D</label>
+<input id="optionD" required maxlength="500">
+
+<label for="correctOption">Juiste antwoord</label>
+<select id="correctOption" required>
+<option value="A">A</option>
+<option value="B">B</option>
+<option value="C">C</option>
+<option value="D">D</option>
+</select>
+
+<label for="tipBox">Tip over box</label>
+<select id="tipBox" required></select>
+
+<label for="tipText">Tip die het team verdient</label>
+<textarea id="tipText" required maxlength="3000"></textarea>
+
+<div class="checkbox">
+<input id="puzzleActive" type="checkbox">
+<label for="puzzleActive">Puzzel actief</label>
+</div>
+
+<div class="actions">
+<button id="savePuzzleButton" type="submit">💾 Puzzel opslaan</button>
+<button id="cancelPuzzleButton" class="secondary" type="button">Annuleren</button>
+</div>
+</form>
+
+<h3>Beschikbare puzzels</h3>
+<div id="puzzleList"></div>
+</section>
+
+<section class="card">
+<h2>7. ⚙️ Spelinstellingen en reset</h2>
+<div class="notice">⚠️ Een reset wist alle resultaten van de huidige spelronde.</div>
+<button id="resetButton" class="danger" type="button">🔄 Spel volledig resetten</button>
+<p><small>Teamcodes, boxwaarden, missies en puzzels blijven behouden.</small></p>
+</section>
+
+<section class="card">
+<h2>8. 🏆 Prijsuitreiking</h2>
+<button id="awardsButton" type="button">🏆 Start prijsuitreiking</button>
+<div id="awardsResult" class="hidden"></div>
+</section>
+
+<section class="card">
+<button id="logoutButton" class="secondary" type="button">Afmelden</button>
+</section>
+
+</main>
+
+<div id="message" class="message hidden" role="status" aria-live="polite"></div>
+<footer>MIDNIGHT MYSTERY | SPELLEIDER</footer>
 </div>
 
 <script>
 "use strict";
 
-// SUPABASE-INSTELLINGEN
+// VUL JE EIGEN SUPABASE-GEGEVENS IN
+const SUPABASE_URL = "https://eledlbsztgcehlxglhcc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
 
-const SUPABASE_URL =
-  "https://eledlbsztgcehlxglhcc.supabase.co";
-
-const SUPABASE_KEY =
-  "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4";
-
+const el=id=>document.getElementById(id);
 let accessToken=null;
 let expiresAt=0;
 let teams=[];
 let missies=[];
 let boxes=[];
+let puzzles=[];
+let editingPuzzleId=null;
 let gameStatusValue="gelockt";
 
-const el=id=>document.getElementById(id);
+const colors={
+  geel:"#d6a52b",
+  rood:"#bd5252",
+  blauw:"#417fb8",
+  groen:"#438e70",
+  paars:"#8662ad"
+};
 
 function showMessage(text,type=""){
   const m=el("message");
   m.textContent=text;
   m.className="message "+type;
-  m.classList.remove("hidden");
 }
 
 function clearMessage(){
-  el("message").classList.add("hidden");
+  el("message").className="message hidden";
   el("message").textContent="";
 }
 
@@ -392,15 +234,13 @@ function option(value,text){
   return o;
 }
 
-function formatPoints(n){
-  return Number(n||0).toLocaleString("nl-BE");
+function points(value){
+  return Number(value||0).toLocaleString("nl-BE");
 }
 
 function checkSession(){
   if(!accessToken||Date.now()>=expiresAt){
-    throw new Error(
-      "Je spelleiderssessie is verlopen. Meld opnieuw aan."
-    );
+    throw new Error("Je spelleiderssessie is verlopen. Meld opnieuw aan.");
   }
 }
 
@@ -423,9 +263,7 @@ async function rpc(name,body={}){
   const data=await response.json();
 
   if(!response.ok){
-    throw new Error(
-      data.message||"Supabase-aanvraag mislukt."
-    );
+    throw new Error(data.message||data.msg||"Supabase-aanvraag mislukt.");
   }
 
   return data;
@@ -433,9 +271,8 @@ async function rpc(name,body={}){
 
 // AANMELDEN
 
-el("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-
+el("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
   const button=el("loginButton");
   button.disabled=true;
   clearMessage();
@@ -463,17 +300,16 @@ el("loginForm").addEventListener("submit",async e=>{
     }
 
     accessToken=data.access_token;
-    expiresAt=Date.now()+(data.expires_in||3600)*1000;
+    expiresAt=Date.now()+Number(data.expires_in||3600)*1000;
 
-    // Controleer spelleidersrechten.
     await loadData();
+    await loadPuzzles();
 
     el("password").value="";
     el("loginSection").classList.add("hidden");
     el("dashboard").classList.remove("hidden");
 
     showMessage("Welkom, spelleider!","success");
-
   }catch(error){
     accessToken=null;
     expiresAt=0;
@@ -483,7 +319,7 @@ el("loginForm").addEventListener("submit",async e=>{
   }
 });
 
-// GEGEVENS OPHALEN
+// DASHBOARDGEGEVENS
 
 async function loadData(){
   const [overview,boxOverview]=await Promise.all([
@@ -510,8 +346,6 @@ function renderDashboard(){
   renderDuel();
 }
 
-// SPELSTATUS
-
 function renderStats(){
   const wrap=el("stats");
   wrap.replaceChildren();
@@ -519,51 +353,38 @@ function renderStats(){
   teams.forEach(t=>{
     const div=document.createElement("div");
     div.className="team-card";
-
     const count=boxes.filter(b=>b.eigenaar===t.id).length;
-
     div.textContent=t.naam+": "+count+" boxen";
     wrap.appendChild(div);
   });
 
   const free=document.createElement("div");
   free.className="team-card";
-  free.textContent=
-    "Vrije boxen: "+boxes.filter(b=>b.eigenaar===null).length;
-
+  free.textContent="Vrije boxen: "+
+    boxes.filter(b=>b.eigenaar===null).length;
   wrap.appendChild(free);
 }
 
 async function changeStatus(status){
   try{
-    const data=await rpc(
-      "mm_beheer_spelstatus",
-      {p_nieuwe_status:status}
-    );
-
+    const data=await rpc("mm_beheer_spelstatus",{
+      p_nieuwe_status:status
+    });
     gameStatusValue=data.status;
-
     el("gameStatus").textContent=
       status==="zoeken"
       ?"🔓 Spelstatus: ZOEKEN"
       :"🔒 Spelstatus: GELOCKT";
-
     showMessage("Spelstatus aangepast.","success");
-
   }catch(error){
     showMessage(error.message,"error");
   }
 }
 
-el("unlockButton").addEventListener("click",()=>{
-  changeStatus("zoeken");
-});
+el("unlockButton").addEventListener("click",()=>changeStatus("zoeken"));
+el("lockButton").addEventListener("click",()=>changeStatus("gelockt"));
 
-el("lockButton").addEventListener("click",()=>{
-  changeStatus("gelockt");
-});
-
-// MISSIES BEHEREN
+// MISSIES
 
 function renderMissions(){
   const wrap=el("missionManager");
@@ -576,55 +397,45 @@ function renderMissions(){
     const title=document.createElement("h3");
     title.textContent=t.naam;
 
-    const missieLabel=document.createElement("label");
-    missieLabel.textContent="Geheime missie";
+    const label=document.createElement("label");
+    label.textContent="Geheime missie";
 
-    const missieSelect=document.createElement("select");
-    missieSelect.appendChild(option("","Geen missie"));
+    const select=document.createElement("select");
+    select.appendChild(option("","Geen missie"));
 
     missies.forEach(m=>{
-      missieSelect.appendChild(
-        option(m.id,m.naam+" ("+formatPoints(m.bonuspunten)+" punten)")
-      );
+      select.appendChild(option(
+        m.id,m.naam+" ("+points(m.bonuspunten)+" punten)"
+      ));
     });
+    select.value=t.missie_id??"";
 
-    missieSelect.value=t.missie_id??"";
+    const targetLabel=document.createElement("label");
+    targetLabel.textContent="Doelteam (indien nodig)";
 
-    const doelLabel=document.createElement("label");
-    doelLabel.textContent="Doelteam (indien nodig)";
-
-    const doelSelect=document.createElement("select");
-    doelSelect.appendChild(option("","Geen doelteam"));
+    const target=document.createElement("select");
+    target.appendChild(option("","Geen doelteam"));
 
     teams.filter(x=>x.id!==t.id).forEach(x=>{
-      doelSelect.appendChild(option(x.id,x.naam));
+      target.appendChild(option(x.id,x.naam));
     });
-
-    doelSelect.value=t.doelteam_id??"";
+    target.value=t.doelteam_id??"";
 
     const save=document.createElement("button");
+    save.type="button";
     save.textContent="Missie opslaan";
 
     save.addEventListener("click",async()=>{
       save.disabled=true;
-
       try{
         await rpc("mm_beheer_missie",{
           p_team_id:t.id,
-          p_missie_id:missieSelect.value
-            ?Number(missieSelect.value):null,
-          p_doelteam_id:doelSelect.value
-            ?Number(doelSelect.value):null,
+          p_missie_id:select.value?Number(select.value):null,
+          p_doelteam_id:target.value?Number(target.value):null,
           p_behaald:false
         });
-
         await loadData();
-
-        showMessage(
-          "Missie voor "+t.naam+" opgeslagen!",
-          "success"
-        );
-
+        showMessage("Missie voor "+t.naam+" opgeslagen!","success");
       }catch(error){
         showMessage(error.message,"error");
       }finally{
@@ -632,28 +443,12 @@ function renderMissions(){
       }
     });
 
-    card.append(
-      title,
-      missieLabel,
-      missieSelect,
-      doelLabel,
-      doelSelect,
-      save
-    );
-
+    card.append(title,label,select,targetLabel,target,save);
     wrap.appendChild(card);
   });
 }
 
-// BOXOVERZICHT
-
-const colors={
-  geel:"#d6a52b",
-  rood:"#bd5252",
-  blauw:"#417fb8",
-  groen:"#438e70",
-  paars:"#8662ad"
-};
+// BOXEN
 
 function renderBoxes(){
   const wrap=el("boxGrid");
@@ -685,50 +480,38 @@ function renderBoxes(){
   });
 }
 
-// DUELS
-
 function renderDuel(){
   const boxSelect=el("duelBox");
   const teamSelect=el("duelTeam");
-
   boxSelect.replaceChildren();
   teamSelect.replaceChildren();
 
   const claimed=boxes.filter(b=>b.eigenaar!==null);
 
   claimed.forEach(b=>{
-    boxSelect.appendChild(
-      option(b.nummer,"Box "+b.nummer+" ("+b.teamnaam+")")
-    );
+    boxSelect.appendChild(option(
+      b.nummer,"Box "+b.nummer+" ("+b.teamnaam+")"
+    ));
   });
 
-  teams.forEach(t=>{
-    teamSelect.appendChild(option(t.id,t.naam));
-  });
-
+  teams.forEach(t=>teamSelect.appendChild(option(t.id,t.naam)));
   el("transferButton").disabled=claimed.length===0;
 }
 
 el("transferButton").addEventListener("click",async()=>{
   const box=Number(el("duelBox").value);
   const team=Number(el("duelTeam").value);
-
   if(!box||!team)return;
 
-  if(!confirm("Deze box overdragen naar het gekozen team?")){
-    return;
-  }
+  if(!confirm("Deze box overdragen naar het gekozen team?"))return;
 
   try{
     await rpc("mm_box_overdragen",{
       p_box_nummer:box,
       p_nieuw_team:team
     });
-
     await loadData();
-
     showMessage("Box succesvol overgedragen!","success");
-
   }catch(error){
     showMessage(error.message,"error");
   }
@@ -747,8 +530,7 @@ function renderReview(){
     const missie=missies.find(m=>m.id===t.missie_id);
 
     const label=document.createElement("label");
-    label.textContent=
-      t.naam+": "+(missie?.naam||"Geen missie");
+    label.textContent=t.naam+": "+(missie?.naam||"Geen missie");
 
     const check=document.createElement("input");
     check.type="checkbox";
@@ -757,7 +539,6 @@ function renderReview(){
 
     check.addEventListener("change",async()=>{
       check.disabled=true;
-
       try{
         await rpc("mm_beheer_missie",{
           p_team_id:t.id,
@@ -765,11 +546,8 @@ function renderReview(){
           p_doelteam_id:t.doelteam_id,
           p_behaald:check.checked
         });
-
         await loadData();
-
         showMessage("Missiebeoordeling opgeslagen.","success");
-
       }catch(error){
         showMessage(error.message,"error");
         await loadData();
@@ -781,29 +559,187 @@ function renderReview(){
   });
 }
 
+// INFOPUNTBEHEER
+
+async function loadPuzzles(){
+  const data=await rpc("mm_spelleider_puzzels");
+
+  if(data.success!==true){
+    throw new Error("Puzzels ophalen mislukt.");
+  }
+
+  puzzles=data.puzzels||[];
+  renderPuzzles();
+}
+
+function renderPuzzles(){
+  const wrap=el("puzzleList");
+  wrap.replaceChildren();
+
+  if(puzzles.length===0){
+    wrap.textContent="Er zijn nog geen puzzels.";
+    return;
+  }
+
+  puzzles.forEach(p=>{
+    const card=document.createElement("div");
+    card.className="puzzle-card";
+
+    const title=document.createElement("h3");
+    title.textContent="Puzzel "+p.id+
+      (p.actief?" ✅ Actief":" 🔒 Inactief");
+
+    const question=document.createElement("p");
+    question.textContent=p.vraag;
+
+    const type=document.createElement("p");
+    const complete=["optie_a","optie_b","optie_c","optie_d","juiste_optie"]
+      .every(key=>p[key]!==null&&String(p[key]).trim()!=="");
+
+    type.textContent=complete
+      ?"Meerkeuzepuzzel"
+      :"Onvolledige testpuzzel";
+
+    const info=document.createElement("p");
+    info.textContent="Box "+p.box_nummer+
+      " | Juist antwoord: "+(p.juiste_optie||"Niet ingesteld");
+
+    const tip=document.createElement("p");
+    tip.textContent="Tip: "+p.tip;
+
+    const edit=document.createElement("button");
+    edit.type="button";
+    edit.textContent="✏️ Bewerken";
+    edit.addEventListener("click",()=>editPuzzle(p.id));
+
+    card.append(title,question,type,info,tip,edit);
+    wrap.appendChild(card);
+  });
+}
+
+function fillBoxOptions(){
+  const select=el("tipBox");
+  select.replaceChildren();
+
+  for(let i=1;i<=20;i++){
+    select.appendChild(option(i,"Box "+i));
+  }
+}
+
+function openPuzzleForm(){
+  el("puzzleForm").classList.remove("hidden");
+  el("puzzleForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function newPuzzle(){
+  editingPuzzleId=null;
+  el("puzzleForm").reset();
+  el("puzzleFormTitle").textContent="Nieuwe puzzel";
+  el("puzzleActive").checked=false;
+  el("correctOption").value="A";
+  el("tipBox").value="1";
+  openPuzzleForm();
+}
+
+function editPuzzle(id){
+  const p=puzzles.find(x=>x.id===id);
+  if(!p)return;
+
+  editingPuzzleId=id;
+
+  el("puzzleFormTitle").textContent="Puzzel "+id+" bewerken";
+  el("puzzleQuestion").value=p.vraag||"";
+  el("optionA").value=p.optie_a||"";
+  el("optionB").value=p.optie_b||"";
+  el("optionC").value=p.optie_c||"";
+  el("optionD").value=p.optie_d||"";
+  el("correctOption").value=p.juiste_optie||"A";
+  el("tipBox").value=String(p.box_nummer||1);
+  el("tipText").value=p.tip||"";
+  el("puzzleActive").checked=p.actief===true;
+
+  openPuzzleForm();
+}
+
+el("newPuzzleButton").addEventListener("click",newPuzzle);
+
+el("cancelPuzzleButton").addEventListener("click",()=>{
+  el("puzzleForm").classList.add("hidden");
+  editingPuzzleId=null;
+});
+
+el("puzzleForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const button=el("savePuzzleButton");
+  button.disabled=true;
+
+  try{
+    const result=await rpc("mm_beheer_puzzel",{
+      p_id:editingPuzzleId,
+      p_vraag:el("puzzleQuestion").value.trim(),
+      p_optie_a:el("optionA").value.trim(),
+      p_optie_b:el("optionB").value.trim(),
+      p_optie_c:el("optionC").value.trim(),
+      p_optie_d:el("optionD").value.trim(),
+      p_juiste_optie:el("correctOption").value,
+      p_box_nummer:Number(el("tipBox").value),
+      p_tip:el("tipText").value.trim(),
+      p_actief:el("puzzleActive").checked
+    });
+
+    if(result.success!==true){
+      throw new Error(result.melding||"Opslaan mislukt.");
+    }
+
+    await loadPuzzles();
+
+    editingPuzzleId=null;
+    el("puzzleForm").classList.add("hidden");
+
+    showMessage("Puzzel succesvol opgeslagen!","success");
+  }catch(error){
+    showMessage("Puzzel opslaan mislukt: "+error.message,"error");
+  }finally{
+    button.disabled=false;
+  }
+});
+
+el("refreshPuzzlesButton").addEventListener("click",async()=>{
+  try{
+    await loadPuzzles();
+    showMessage("Puzzels vernieuwd.","success");
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+});
+
 // PRIJSUITREIKING
 
 el("awardsButton").addEventListener("click",async()=>{
   try{
     const data=await rpc("mm_prijsuitreiking");
 
+    if(data.success!==true){
+      throw new Error("Prijsuitreiking ophalen mislukt.");
+    }
+
     const wrap=el("awardsResult");
     wrap.classList.remove("hidden");
     wrap.replaceChildren();
 
-    data.klassement.forEach(r=>{
+    (data.klassement||[]).forEach(r=>{
       const div=document.createElement("div");
       div.className="result";
 
       const title=document.createElement("h3");
-      title.textContent=
-        r.plaats+". "+r.teamnaam+
-        " — "+formatPoints(r.eindscore)+" punten";
+      title.textContent=r.plaats+". "+r.teamnaam+
+        " — "+points(r.eindscore)+" punten";
 
       const detail=document.createElement("p");
       detail.textContent=
-        "Boxpunten: "+formatPoints(r.boxpunten)+
-        " | Missiebonus: "+formatPoints(r.missiebonus);
+        "Boxpunten: "+points(r.boxpunten)+
+        " | Missiebonus: "+points(r.missiebonus);
 
       div.append(title,detail);
       wrap.appendChild(div);
@@ -817,11 +753,11 @@ el("awardsButton").addEventListener("click",async()=>{
 // SPELRESET
 
 el("resetButton").addEventListener("click",async()=>{
-  const bevestiging=prompt(
-    "Typ RESET om alle spelresultaten te wissen."
+  const confirmation=prompt(
+    "Typ RESET om alle resultaten van deze spelronde te wissen."
   );
 
-  if(bevestiging!=="RESET")return;
+  if(confirmation!=="RESET")return;
 
   if(!confirm(
     "Ben je zeker? Deze actie kan niet ongedaan worden gemaakt."
@@ -829,17 +765,12 @@ el("resetButton").addEventListener("click",async()=>{
 
   try{
     await rpc("mm_reset_spel");
-
     await loadData();
 
     el("awardsResult").classList.add("hidden");
     el("awardsResult").replaceChildren();
 
-    showMessage(
-      "Midnight Mystery is volledig gereset!",
-      "success"
-    );
-
+    showMessage("Midnight Mystery is volledig gereset!","success");
   }catch(error){
     showMessage(error.message,"error");
   }
@@ -850,6 +781,7 @@ el("resetButton").addEventListener("click",async()=>{
 el("refreshButton").addEventListener("click",async()=>{
   try{
     await loadData();
+    await loadPuzzles();
     showMessage("Gegevens vernieuwd.","success");
   }catch(error){
     showMessage(error.message,"error");
@@ -866,6 +798,7 @@ el("logoutButton").addEventListener("click",async()=>{
   teams=[];
   missies=[];
   boxes=[];
+  puzzles=[];
 
   el("dashboard").classList.add("hidden");
   el("loginSection").classList.remove("hidden");
@@ -887,6 +820,7 @@ el("logoutButton").addEventListener("click",async()=>{
   showMessage("Je bent afgemeld.");
 });
 
+fillBoxOptions();
 </script>
 </body>
 </html>
