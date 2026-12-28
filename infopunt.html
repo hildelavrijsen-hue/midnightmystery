@@ -308,6 +308,7 @@ let currentSessionId = null;
 let selectedAnswer = null;
 let blockedUntil = null;
 let requestBusy = false;
+let initialized = false;
 
 // TEAMSESSIE UIT LOCALSTORAGE
 
@@ -502,6 +503,27 @@ function showPuzzle(data){
   puzzleSection.classList.remove("hidden");
 }
 
+// ACTIEVE PUZZEL OPHALEN
+
+async function loadActivePuzzle(){
+
+  const data=await apiRequest("actief");
+
+  if(data.actieve_puzzel===true){
+
+    showPuzzle(data);
+
+    return true;
+  }
+
+  currentSessionId=null;
+  selectedAnswer=null;
+
+  puzzleSection.classList.add("hidden");
+
+  return false;
+}
+
 // PUZZEL STARTEN
 
 startButton.addEventListener("click",async()=>{
@@ -554,6 +576,7 @@ submitButton.addEventListener("click",async()=>{
   }
 
   requestBusy=true;
+  startButton.disabled=true;
   submitButton.disabled=true;
 
   showMessage("Antwoord controleren...");
@@ -599,6 +622,7 @@ submitButton.addEventListener("click",async()=>{
   }finally{
 
     requestBusy=false;
+    startButton.disabled=false;
   }
 });
 
@@ -673,10 +697,29 @@ document.addEventListener(
 
     if(
       document.visibilityState==="visible"&&
-      getToken()
+      getToken()&&
+      initialized&&
+      !requestBusy
     ){
       try{
+
         await loadBlocking();
+
+        // Alleen herstellen wanneer er op deze pagina
+        // nog geen actieve puzzel zichtbaar is.
+
+        if(currentSessionId===null){
+
+          const restored=await loadActivePuzzle();
+
+          if(restored){
+            showMessage(
+              "🧩 Jullie openstaande puzzel is teruggevonden.",
+              "success"
+            );
+          }
+        }
+
       }catch(error){
         showMessage(error.message,"error");
       }
@@ -714,17 +757,43 @@ async function initialize(){
 
   try{
 
+    // Eerst de bestaande blokkering ophalen.
+    // Dit start geen nieuwe blokkering.
+
     await loadBlocking();
 
+    // Daarna controleren of het team
+    // nog een onbeantwoorde puzzel heeft.
+
+    const restored=await loadActivePuzzle();
+
+    initialized=true;
     startButton.disabled=false;
 
-    showMessage("");
+    if(restored){
+
+      showMessage(
+        "🧩 Welkom terug! Jullie kunnen verdergaan "+
+        "met de openstaande puzzel.",
+        "success"
+      );
+
+    }else{
+
+      showMessage("");
+    }
 
     await loadTips();
 
   }catch(error){
 
     showMessage(error.message,"error");
+
+    // Niet zomaar een nieuwe puzzel laten starten
+    // wanneer de bestaande spelstatus niet
+    // betrouwbaar kon worden opgehaald.
+
+    startButton.disabled=true;
   }
 }
 
