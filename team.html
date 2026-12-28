@@ -439,6 +439,18 @@ function getSession() {
   return { token, team };
 }
 
+// LOKALE SESSIE VOLLEDIG VERWIJDEREN
+
+function clearSession() {
+
+  localStorage.removeItem("midnight_token");
+  localStorage.removeItem("midnight_team");
+  localStorage.removeItem("midnight_expires");
+
+  sessionStorage.removeItem("midnight_token");
+  sessionStorage.removeItem("midnight_team");
+}
+
 // MELDINGEN
 
 function showMessage(text,type="") {
@@ -615,8 +627,6 @@ function renderGameStatus(data) {
 
   }
 
-  // Meldingen ook aankondigen bij een statuswijziging.
-
   if (
     lastStatusKey !== null &&
     lastStatusKey !== statusKey
@@ -660,6 +670,8 @@ async function loadTeam() {
     "midnight-team",
     {}
   );
+
+  if (loggingOut) return;
 
   teamName.textContent = data.teamnaam;
 
@@ -751,6 +763,8 @@ async function loadTips() {
     { actie: "tips" }
   );
 
+  if (loggingOut) return;
+
   tipsElement.replaceChildren();
 
   if (!data.tips || data.tips.length === 0) {
@@ -770,8 +784,6 @@ async function loadTips() {
         ? "tip golden"
         : "tip";
 
-    // GOUDEN LABEL
-
     if (tip.gouden_tip === true) {
 
       const badge = document.createElement("div");
@@ -781,13 +793,9 @@ async function loadTips() {
       div.appendChild(badge);
     }
 
-    // TITEL
-
     const title = document.createElement("strong");
     title.textContent =
       tip.titel || "Geheime tip";
-
-    // TIPTEKST
 
     const text = document.createElement("p");
     text.textContent = tip.tip;
@@ -849,80 +857,93 @@ refreshButton.addEventListener(
   () => refreshAll(false)
 );
 
-// VEILIG AFMELDEN
+// VEILIG AFMELDEN, OOK NA EEN SPELRESET
 
 logoutButton.addEventListener("click", async () => {
 
   if (loggingOut) return;
 
-  const session = getSession();
-
-  if (!session) {
-
-    localStorage.removeItem("midnight_token");
-    localStorage.removeItem("midnight_team");
-    localStorage.removeItem("midnight_expires");
-
-    window.location.href = "index.html";
-    return;
-  }
-
   loggingOut = true;
+
   logoutButton.disabled = true;
   refreshButton.disabled = true;
 
-  showMessage("Veilig afmelden...");
+  const session = getSession();
+
+  showMessage("Afmelden...");
 
   try {
 
-    // Eerst de huidige sessie in Supabase intrekken.
+    // Als er nog een sessie bestaat,
+    // proberen we die eerst op de server in te trekken.
 
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/midnight-team",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          token: session.token,
-          actie: "afmelden"
-        })
+    if (session) {
+
+      const controller = new AbortController();
+
+      const timeout = setTimeout(() => {
+        controller.abort();
+      }, 5000);
+
+      try {
+
+        const response = await fetch(
+          SUPABASE_URL + "/functions/v1/midnight-team",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY
+            },
+
+            body: JSON.stringify({
+              token: session.token,
+              actie: "afmelden"
+            }),
+
+            signal: controller.signal
+          }
+        );
+
+        // Een ingetrokken sessie hoeft niet
+        // opnieuw succesvol afgemeld te worden.
+
+        if (!response.ok) {
+          console.warn(
+            "Serverafmelding niet bevestigd:",
+            response.status
+          );
+        }
+
+      } finally {
+
+        clearTimeout(timeout);
+
       }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || data.success !== true) {
-      throw new Error(
-        data.melding ||
-        "Veilig afmelden is niet gelukt."
-      );
     }
-
-    // Pas na bevestiging van Supabase
-    // de lokale sessie verwijderen.
-
-    localStorage.removeItem("midnight_token");
-    localStorage.removeItem("midnight_team");
-    localStorage.removeItem("midnight_expires");
-
-    window.location.href = "index.html";
 
   } catch (error) {
 
-    showMessage(
-      "Afmelden mislukt: " + error.message +
-      " Probeer opnieuw.",
-      "error"
+    // Ook bij netwerkproblemen moet de speler
+    // lokaal kunnen afmelden.
+
+    console.warn(
+      "Serverafmelding niet bevestigd."
     );
 
-    loggingOut = false;
-    logoutButton.disabled = false;
-    refreshButton.disabled = false;
+  } finally {
+
+    // BELANGRIJK:
+    // Lokale sessie ALTIJD verwijderen,
+    // ook als de server de sessie al heeft ingetrokken.
+
+    clearSession();
+
+    window.location.replace("index.html");
 
   }
+
 });
 
 // AFTELKLOK IEDERE SECONDE
