@@ -6,90 +6,201 @@
 <title>Midnight Mystery | Mijn team</title>
 
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  min-height:100vh;
-  padding:20px;
-  background:linear-gradient(145deg,#080d19,#17243a);
-  color:white;
-  font-family:Arial,sans-serif;
+* {
+  box-sizing: border-box;
 }
-.container{max-width:850px;margin:auto}
-header{text-align:center;margin-bottom:25px}
-.moon{font-size:55px}
-h1,h2{color:#f5c76a}
-h1{letter-spacing:2px}
-.subtitle{color:#b9c4d6}
-.card{
-  background:#1b2940;
-  padding:24px;
-  border-radius:16px;
-  border:1px solid #36455d;
-  margin-bottom:20px;
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(145deg,#080d19,#17243a);
+  color: white;
+  font-family: Arial,sans-serif;
 }
-button{
-  padding:15px 20px;
-  margin:6px;
-  border:0;
-  border-radius:9px;
-  background:#f5c76a;
-  color:#101827;
-  font-weight:bold;
-  cursor:pointer;
+
+.container {
+  max-width: 850px;
+  margin: auto;
 }
-.secondary{background:#36455d;color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
-.status{
-  padding:18px;
-  border-radius:12px;
-  text-align:center;
-  font-weight:bold;
-  margin-top:15px;
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
 }
-.open{background:#173d30;color:#a6f0c2}
-.locked{background:#5a2c35;color:#ffd1d1}
-.timer{
-  font-size:35px;
-  color:#ffb4b4;
-  text-align:center;
-  margin:15px 0;
+
+.moon {
+  font-size: 55px;
 }
-.box-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
+
+h1,h2 {
+  color: #f5c76a;
 }
-.box{
-  padding:15px 5px;
-  border-radius:10px;
-  text-align:center;
-  font-weight:bold;
-  background:#344054;
+
+h1 {
+  letter-spacing: 2px;
 }
-.tip{
-  background:#101827;
-  padding:15px;
-  border-radius:10px;
-  margin-top:10px;
-  border-left:4px solid #f5c76a;
+
+.subtitle {
+  color: #b9c4d6;
 }
-.info{
-  background:#101827;
-  padding:18px;
-  border-radius:12px;
-  border-left:4px solid #f5c76a;
-  line-height:1.6;
+
+.card {
+  background: #1b2940;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid #36455d;
+  margin-bottom: 20px;
 }
-.hidden{display:none!important}
-.message{text-align:center;margin:15px 0;line-height:1.6}
-.error{color:#ff9292}
-footer{text-align:center;color:#8493ac;margin:30px 0}
-@media(max-width:480px){
-  body{padding:10px}
-  .card{padding:16px}
-  .box-grid{gap:5px}
-  .box{padding:10px 2px;font-size:13px}
+
+button {
+  padding: 15px 20px;
+  margin: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: #f5c76a;
+  color: #101827;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.secondary {
+  background: #36455d;
+  color: white;
+}
+
+.status {
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: bold;
+  margin-top: 15px;
+  line-height: 1.6;
+}
+
+.open {
+  background: #173d30;
+  color: #a6f0c2;
+}
+
+.locked {
+  background: #5a2c35;
+  color: #ffd1d1;
+}
+
+.finale {
+  background: #48371a;
+  border: 2px solid #f5c76a;
+  color: white;
+  padding: 28px 18px;
+}
+
+.finale h2 {
+  font-size: 27px;
+  margin-top: 0;
+}
+
+.finale p {
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.finale strong {
+  color: #f5c76a;
+}
+
+.timer {
+  font-size: 35px;
+  color: #ffb4b4;
+  text-align: center;
+  margin: 15px 0;
+}
+
+.box-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+}
+
+.box {
+  padding: 15px 5px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+  background: #344054;
+}
+
+.tip {
+  background: #101827;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 10px;
+  border-left: 4px solid #f5c76a;
+}
+
+.info {
+  background: #101827;
+  padding: 18px;
+  border-radius: 12px;
+  border-left: 4px solid #f5c76a;
+  line-height: 1.6;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.message {
+  text-align: center;
+  margin: 15px 0;
+  line-height: 1.6;
+}
+
+.error {
+  color: #ff9292;
+}
+
+footer {
+  text-align: center;
+  color: #8493ac;
+  margin: 30px 0;
+}
+
+@media(max-width:480px) {
+  body {
+    padding: 10px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .box-grid {
+    gap: 5px;
+  }
+
+  .box {
+    padding: 10px 2px;
+    font-size: 13px;
+  }
+
+  .finale h2 {
+    font-size: 23px;
+  }
+
+  .finale p {
+    font-size: 17px;
+  }
 }
 </style>
 </head>
@@ -101,72 +212,106 @@ footer{text-align:center;color:#8493ac;margin:30px 0}
 <header>
   <div class="moon">🌙</div>
   <h1>MIDNIGHT MYSTERY</h1>
-  <p class="subtitle" id="teamName">
-    Mijn team
-  </p>
+  <p class="subtitle" id="teamName">Mijn team</p>
 </header>
 
 <section class="card">
+
   <h2>🎮 Spelstatus</h2>
+
   <div id="gameStatus" class="status">
     Spelstatus laden...
   </div>
+
   <div id="blockingSection" class="hidden">
+
     <h2>🔒 Tijdelijke claimblokkering</h2>
+
     <p>
       Jullie hebben een puzzel gestart.
       Boxen claimen is tijdelijk niet mogelijk.
     </p>
+
     <div id="timer" class="timer">05:00</div>
+
   </div>
+
 </section>
 
 <section class="card">
+
   <h2>📦 Mijn boxen</h2>
+
   <p id="boxCount"></p>
+
   <div id="boxGrid" class="box-grid"></div>
+
 </section>
 
 <section class="card">
+
   <h2>🎯 Mijn geheime missie</h2>
-  <div id="mission">
-    Missie laden...
-  </div>
+
+  <div id="mission">Missie laden...</div>
+
 </section>
 
 <section class="card">
+
   <h2>💡 Mijn verdiende tips</h2>
-  <div id="tips">
-    Tips laden...
-  </div>
+
+  <div id="tips">Tips laden...</div>
+
 </section>
 
 <section class="card">
+
   <div class="info">
+
     <strong>💡 Wil je extra tips verdienen?</strong>
+
     <p>
       Ga met je volledige team naar het infopunt
       en scan daar de QR-code.
     </p>
+
     <p>
       Iedere nieuwe puzzel blokkeert het claimen
       van boxen gedurende vijf minuten.
     </p>
+
   </div>
+
 </section>
 
 <section class="card">
-  <button id="refreshButton" class="secondary">
+
+  <button
+    id="refreshButton"
+    class="secondary"
+    type="button">
     🔄 Gegevens vernieuwen
   </button>
-  <button id="logoutButton" class="secondary">
+
+  <button
+    id="logoutButton"
+    class="secondary"
+    type="button">
     Afmelden
   </button>
+
 </section>
 
-<div id="message" class="message" aria-live="polite"></div>
+<div
+  id="message"
+  class="message"
+  role="status"
+  aria-live="polite">
+</div>
 
-<footer>MIDNIGHT MYSTERY | MIJN TEAM</footer>
+<footer>
+  MIDNIGHT MYSTERY | MIJN TEAM
+</footer>
 
 </div>
 
@@ -181,220 +326,513 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
   "sb_publishable_ov34kDb9K1H4G8i7NHDGbw_Wf3qxUH4 ";
 
-const teamName=document.getElementById("teamName");
-const gameStatus=document.getElementById("gameStatus");
-const blockingSection=document.getElementById("blockingSection");
-const timerElement=document.getElementById("timer");
-const boxGrid=document.getElementById("boxGrid");
-const boxCount=document.getElementById("boxCount");
-const missionElement=document.getElementById("mission");
-const tipsElement=document.getElementById("tips");
-const message=document.getElementById("message");
+// ELEMENTEN
 
-let blockedUntil=null;
+const teamName =
+  document.getElementById("teamName");
 
-const colorCodes={
-  geel:"#d6a52b",
-  rood:"#bd5252",
-  blauw:"#417fb8",
-  groen:"#438e70",
-  paars:"#8662ad"
+const gameStatus =
+  document.getElementById("gameStatus");
+
+const blockingSection =
+  document.getElementById("blockingSection");
+
+const timerElement =
+  document.getElementById("timer");
+
+const boxGrid =
+  document.getElementById("boxGrid");
+
+const boxCount =
+  document.getElementById("boxCount");
+
+const missionElement =
+  document.getElementById("mission");
+
+const tipsElement =
+  document.getElementById("tips");
+
+const message =
+  document.getElementById("message");
+
+// SPELGEGEVENS
+
+let blockedUntil = null;
+let loading = false;
+let lastStatusKey = null;
+
+const colorCodes = {
+  geel: "#d6a52b",
+  rood: "#bd5252",
+  blauw: "#417fb8",
+  groen: "#438e70",
+  paars: "#8662ad"
 };
 
-function getSession(){
-  const token=localStorage.getItem("midnight_token");
-  const team=localStorage.getItem("midnight_team");
-  const expires=Number(localStorage.getItem("midnight_expires"));
+// TEAMSESSIE
 
-  if(!token||!/^[a-f0-9]{64}$/.test(token)||
-     !team||!Number.isFinite(expires)||expires<=Date.now()){
+function getSession() {
+
+  const token =
+    localStorage.getItem("midnight_token");
+
+  const team =
+    localStorage.getItem("midnight_team");
+
+  const expires =
+    Number(localStorage.getItem("midnight_expires"));
+
+  if (
+    !token ||
+    !/^[a-f0-9]{64}$/.test(token) ||
+    !team ||
+    !Number.isFinite(expires) ||
+    expires <= Date.now()
+  ) {
     return null;
   }
-  return {token,team};
+
+  return { token, team };
 }
 
-function showMessage(text,type=""){
-  message.textContent=text;
-  message.className="message "+type;
+// MELDINGEN
+
+function showMessage(text,type="") {
+
+  message.textContent = text;
+  message.className = "message " + type;
 }
 
-function formatTime(seconds){
-  return String(Math.floor(seconds/60)).padStart(2,"0")+
-    ":"+String(seconds%60).padStart(2,"0");
+// AFTELKLOK
+
+function formatTime(seconds) {
+
+  return String(
+    Math.floor(seconds / 60)
+  ).padStart(2,"0") +
+  ":" +
+  String(seconds % 60).padStart(2,"0");
 }
 
-function updateTimer(){
-  if(!blockedUntil){
+function updateTimer() {
+
+  if (!blockedUntil) {
     blockingSection.classList.add("hidden");
     return;
   }
-  const seconds=Math.max(
+
+  const seconds = Math.max(
     0,
-    Math.ceil((blockedUntil-Date.now())/1000)
+    Math.ceil((blockedUntil - Date.now()) / 1000)
   );
-  if(seconds===0){
-    blockedUntil=null;
+
+  if (seconds === 0) {
+    blockedUntil = null;
     blockingSection.classList.add("hidden");
     return;
   }
+
   blockingSection.classList.remove("hidden");
-  timerElement.textContent=formatTime(seconds);
+
+  timerElement.textContent =
+    formatTime(seconds);
 }
 
-function setBlocking(value){
-  const timestamp=value?Date.parse(value):NaN;
-  blockedUntil=Number.isFinite(timestamp)?timestamp:null;
+function setBlocking(value) {
+
+  const timestamp =
+    value ? Date.parse(value) : NaN;
+
+  blockedUntil =
+    Number.isFinite(timestamp) ? timestamp : null;
+
   updateTimer();
 }
 
-async function apiRequest(functionName,body){
-  const session=getSession();
-  if(!session)throw new Error("Meld jullie opnieuw aan.");
+// SUPABASE-VERBINDING
 
-  const response=await fetch(
-    SUPABASE_URL+"/functions/v1/"+functionName,
+async function apiRequest(functionName,body={}) {
+
+  const session = getSession();
+
+  if (!session) {
+    throw new Error("Meld jullie opnieuw aan.");
+  }
+
+  const response = await fetch(
+    SUPABASE_URL + "/functions/v1/" + functionName,
     {
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "apikey":SUPABASE_KEY
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
       },
-      body:JSON.stringify({
-        token:session.token,
+
+      body: JSON.stringify({
+        token: session.token,
         ...body
       })
     }
   );
 
-  const data=await response.json();
+  const data = await response.json();
 
-  if(!response.ok||data.success===false){
-    throw new Error(data.melding||"Er is iets misgelopen.");
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.melding || "Er is iets misgelopen."
+    );
   }
+
   return data;
 }
 
-async function loadTeam(){
+// SPELSTATUS TONEN
 
-  const data=await apiRequest("midnight-team",{});
+function renderGameStatus(data) {
 
-  teamName.textContent=data.teamnaam;
+  const status = data.spelstatus;
+  const reden = data.reden;
 
-  if(data.spelstatus==="gelockt"){
-    gameStatus.className="status locked";
-    gameStatus.textContent=
-      "🔒 BOXEN GELOCKT! Ga naar het duel-depot!";
-  }else{
-    gameStatus.className="status open";
-    gameStatus.textContent="🔓 Boxen zoeken is toegestaan.";
+  const statusKey = status + ":" + (reden || "");
+
+  gameStatus.replaceChildren();
+
+  // ALLE BOXEN GECLAIMD
+
+  if (
+    status === "gelockt" &&
+    reden === "alle_boxen"
+  ) {
+
+    gameStatus.className = "status finale";
+
+    const title = document.createElement("h2");
+    title.textContent =
+      "🎉 ALLE BOXEN ZIJN GECLAIMD!";
+
+    const text = document.createElement("p");
+    text.textContent =
+      "Er zijn geen boxen meer om te verzamelen.";
+
+    const instruction = document.createElement("p");
+
+    const strong = document.createElement("strong");
+    strong.textContent =
+      "⚔️ Ga zo snel mogelijk naar het DUEL-DEPOT voor het finalespel!";
+
+    instruction.appendChild(strong);
+
+    gameStatus.append(
+      title,
+      text,
+      instruction
+    );
+
   }
+
+  // HANDMATIG GELOCKT
+
+  else if (status === "gelockt") {
+
+    gameStatus.className = "status locked";
+
+    const title = document.createElement("h2");
+    title.textContent =
+      "🔒 DE BOXEN ZIJN GELOCKT!";
+
+    const instruction = document.createElement("p");
+    instruction.textContent =
+      "Ga met jullie volledige team naar het duel-depot!";
+
+    gameStatus.append(title,instruction);
+
+  }
+
+  // SPEL OPEN
+
+  else if (status === "zoeken") {
+
+    gameStatus.className = "status open";
+
+    gameStatus.textContent =
+      "🔓 Boxen zoeken en claimen is toegestaan.";
+
+  }
+
+  // ONBEKENDE STATUS
+
+  else {
+
+    gameStatus.className = "status";
+
+    gameStatus.textContent =
+      "De spelstatus is momenteel niet beschikbaar.";
+
+  }
+
+  // Meldingen ook aankondigen bij een statuswijziging.
+
+  if (
+    lastStatusKey !== null &&
+    lastStatusKey !== statusKey
+  ) {
+
+    if (
+      status === "gelockt" &&
+      reden === "alle_boxen"
+    ) {
+
+      showMessage(
+        "Alle boxen zijn geclaimd! Ga naar het duel-depot!",
+        "error"
+      );
+
+    } else if (status === "gelockt") {
+
+      showMessage(
+        "De boxen zijn gelockt. Ga naar het duel-depot!",
+        "error"
+      );
+
+    } else if (status === "zoeken") {
+
+      showMessage(
+        "De zoekfase is gestart. Jullie mogen boxen claimen."
+      );
+
+    }
+
+  }
+
+  lastStatusKey = statusKey;
+}
+
+// TEAMGEGEVENS OPHALEN
+
+async function loadTeam() {
+
+  const data = await apiRequest(
+    "midnight-team",
+    {}
+  );
+
+  teamName.textContent = data.teamnaam;
+
+  renderGameStatus(data);
 
   setBlocking(data.geblokkeerd_tot);
 
+  // BOXEN
+
   boxGrid.replaceChildren();
 
-  const boxes=data.boxen||[];
-  boxCount.textContent="Jullie bezitten "+boxes.length+" boxen.";
+  const boxes = data.boxen || [];
 
-  if(boxes.length===0){
-    boxGrid.textContent="Nog geen boxen verzameld.";
+  boxCount.textContent =
+    "Jullie bezitten " + boxes.length + " boxen.";
+
+  if (boxes.length === 0) {
+
+    boxGrid.textContent =
+      "Nog geen boxen verzameld.";
+
   }
 
-  boxes.forEach(box=>{
-    const div=document.createElement("div");
-    div.className="box";
-    div.style.background=
-      colorCodes[String(box.kleur).toLowerCase()]||"#344054";
-    div.textContent="BOX "+box.nummer;
+  boxes.forEach(box => {
+
+    const div = document.createElement("div");
+    div.className = "box";
+
+    div.style.background =
+      colorCodes[String(box.kleur).toLowerCase()] ||
+      "#344054";
+
+    div.textContent = "BOX " + box.nummer;
+
     boxGrid.appendChild(div);
+
   });
+
+  // GEHEIME MISSIE
 
   missionElement.replaceChildren();
 
-  if(!data.missie){
-    missionElement.textContent=
+  if (!data.missie) {
+
+    missionElement.textContent =
       "Er is nog geen geheime missie toegewezen.";
-  }else{
-    const h=document.createElement("h3");
-    h.textContent=data.missie.naam;
 
-    const p=document.createElement("p");
-    p.textContent=data.missie.beschrijving;
+  } else {
 
-    const bonus=document.createElement("p");
-    bonus.textContent=
-      "Bonus bij behalen: "+data.missie.bonuspunten+" punten";
+    const title = document.createElement("h3");
+    title.textContent = data.missie.naam;
 
-    missionElement.append(h,p,bonus);
+    const description = document.createElement("p");
+    description.textContent =
+      data.missie.beschrijving;
 
-    if(data.missie.doelteam){
-      const target=document.createElement("p");
-      target.textContent=
-        "Doelteam: "+data.missie.doelteam;
+    const bonus = document.createElement("p");
+    bonus.textContent =
+      "Bonus bij behalen: " +
+      Number(data.missie.bonuspunten)
+        .toLocaleString("nl-BE") +
+      " punten";
+
+    missionElement.append(
+      title,
+      description,
+      bonus
+    );
+
+    if (data.missie.doelteam) {
+
+      const target = document.createElement("p");
+
+      target.textContent =
+        "Doelteam: " + data.missie.doelteam;
+
       missionElement.appendChild(target);
+
     }
+
   }
+
 }
 
-async function loadTips(){
-  const data=await apiRequest(
+// VERDIENDE TIPS
+
+async function loadTips() {
+
+  const data = await apiRequest(
     "midnight-infopunt",
-    {actie:"tips"}
+    { actie: "tips" }
   );
 
   tipsElement.replaceChildren();
 
-  if(!data.tips||data.tips.length===0){
-    tipsElement.textContent="Nog geen tips verdiend.";
+  if (!data.tips || data.tips.length === 0) {
+
+    tipsElement.textContent =
+      "Nog geen tips verdiend.";
+
     return;
   }
 
-  data.tips.forEach(tip=>{
-    const div=document.createElement("div");
-    div.className="tip";
+  data.tips.forEach(tip => {
 
-    const title=document.createElement("strong");
-    title.textContent="Box "+tip.box_nummer;
+    const div = document.createElement("div");
+    div.className = "tip";
 
-    const p=document.createElement("p");
-    p.textContent=tip.tip;
+    const title = document.createElement("strong");
+    title.textContent =
+      "Box " + tip.box_nummer;
 
-    div.append(title,p);
+    const text = document.createElement("p");
+    text.textContent = tip.tip;
+
+    div.append(title,text);
+
     tipsElement.appendChild(div);
+
   });
+
 }
 
-async function refreshAll(){
-  showMessage("Gegevens laden...");
-  try{
+// ALLES VERNIEUWEN
+
+async function refreshAll(silent=false) {
+
+  if (loading) return;
+
+  loading = true;
+
+  if (!silent) {
+    showMessage("Gegevens laden...");
+  }
+
+  try {
+
     await loadTeam();
     await loadTips();
-    showMessage("");
-  }catch(error){
+
+    if (!silent && !gameStatus.classList.contains("locked")
+        && !gameStatus.classList.contains("finale")) {
+      showMessage("");
+    }
+
+  } catch (error) {
+
     showMessage(error.message,"error");
+
+  } finally {
+
+    loading = false;
+
   }
+
 }
 
+// HANDMATIG VERNIEUWEN
+
 document.getElementById("refreshButton")
-  .addEventListener("click",refreshAll);
+  .addEventListener("click", () => refreshAll(false));
+
+// AFMELDEN
 
 document.getElementById("logoutButton")
-  .addEventListener("click",()=>{
+  .addEventListener("click", () => {
+
     localStorage.removeItem("midnight_token");
     localStorage.removeItem("midnight_team");
     localStorage.removeItem("midnight_expires");
-    window.location.href="index.html";
+
+    window.location.href = "index.html";
+
   });
+
+// AFTELKLOK IEDERE SECONDE
 
 setInterval(updateTimer,1000);
 
-document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){
-    refreshAll();
-  }
-});
+// AUTOMATISCH VERNIEUWEN OM DE 10 SECONDEN
 
-refreshAll();
+setInterval(() => {
+
+  if (
+    document.visibilityState === "visible" &&
+    getSession()
+  ) {
+
+    refreshAll(true);
+
+  }
+
+},10000);
+
+// BIJ TERUGKEREN NAAR DE PAGINA
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (
+      document.visibilityState === "visible" &&
+      getSession()
+    ) {
+
+      refreshAll(true);
+
+    }
+
+  }
+);
+
+// STARTEN
+
+refreshAll(false);
+
 </script>
+
 </body>
 </html>
